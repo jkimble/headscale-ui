@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\HeadscaleController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -21,6 +22,8 @@ Route::middleware(['auth'])->group(function () {
         ->name('user-password.update');
 
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
+
+    Route::get('settings/headscale', HeadscaleController::class)->name('headscale.show');
 });
 
 Route::get('.well-known/passkey-endpoints', function () {

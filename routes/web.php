@@ -1,10 +1,14 @@
 <?php
 
+use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\ApiKeyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeviceBulkController;
 use App\Http\Controllers\DeviceController;
+use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\PolicyController;
 use App\Http\Controllers\PreAuthKeyController;
+use App\Http\Controllers\RegisterDeviceController;
 use App\Http\Controllers\RouteController;
 use App\Http\Controllers\UserController;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -32,6 +36,31 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('pre-auth-keys/{preAuthKey}', [PreAuthKeyController::class, 'destroy'])
         ->whereNumber('preAuthKey')
         ->name('pre-auth-keys.destroy');
+
+    Route::get('activity', ActivityController::class)->name('activity.index');
+
+    Route::get('api-keys', [ApiKeyController::class, 'index'])->name('api-keys.index');
+
+    Route::middleware(RequirePassword::class)->group(function () {
+        Route::post('api-keys', [ApiKeyController::class, 'store'])->name('api-keys.store');
+        Route::post('api-keys/{apiKey}/expire', [ApiKeyController::class, 'expire'])
+            ->whereNumber('apiKey')
+            ->name('api-keys.expire');
+        Route::delete('api-keys/{apiKey}', [ApiKeyController::class, 'destroy'])
+            ->whereNumber('apiKey')
+            ->name('api-keys.destroy');
+    });
+
+    Route::get('register-device', [RegisterDeviceController::class, 'index'])->name('register-device.index');
+    Route::post('register-device', [RegisterDeviceController::class, 'register'])->name('register-device.store');
+    Route::post('register-device/approve', [RegisterDeviceController::class, 'approve'])->name('register-device.approve');
+    Route::post('register-device/reject', [RegisterDeviceController::class, 'reject'])->name('register-device.reject');
+
+    Route::get('maintenance', [MaintenanceController::class, 'index'])->name('maintenance.index');
+    Route::post('maintenance/backfill', [MaintenanceController::class, 'backfill'])
+        ->middleware(RequirePassword::class)
+        ->name('maintenance.backfill');
+    Route::post('maintenance/seed', [MaintenanceController::class, 'seed'])->name('maintenance.seed');
 
     Route::get('policy', [PolicyController::class, 'index'])->name('policy.index');
     Route::post('policy/check', [PolicyController::class, 'check'])->name('policy.check');

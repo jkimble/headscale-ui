@@ -1,5 +1,16 @@
 declare namespace App {
 namespace Data {
+export type ActivityData = {
+id: number,
+actor: string,
+label: string,
+targetType: string,
+targetId: string | null,
+summary: string | null,
+result: App.Enums.ActivityResult,
+message: string | null,
+createdAt: string,
+};
 export type PolicyVersionData = {
 id: number,
 body: string,
@@ -25,12 +36,25 @@ name: string,
 owner: string | null,
 tags: string[],
 };
+export type AddressCoverageData = {
+devices: number,
+withIpv4: number,
+withIpv6: number,
+};
 export type ApiKeyData = {
+expiryStatus: App.Enums.NodeExpiryStatus,
 id: string,
 prefix: string,
 expiration: string | null,
 createdAt: string | null,
 lastSeen: string | null,
+};
+export type AttentionItemData = {
+kind: App.Enums.AttentionKind,
+title: string,
+detail: string | null,
+targetId: string | null,
+at: string | null,
 };
 export type BackfillResultData = {
 changes: string[],
@@ -80,6 +104,7 @@ isExitNode: boolean,
 isSubnetRouter: boolean,
 pendingRoutes: string[],
 expiryStatus: App.Enums.NodeExpiryStatus,
+isStale: boolean,
 id: string,
 name: string,
 givenName: string,
@@ -166,6 +191,7 @@ owners: App.Data.Headscale.PolicySelectorData[],
 export type PreAuthKeyData = {
 expiryStatus: App.Enums.NodeExpiryStatus,
 isMasked: boolean,
+isUsable: boolean,
 id: string,
 key: string,
 user: App.Data.Headscale.UserData | null,
@@ -193,6 +219,21 @@ export type TagCatalogData = {
 policyReadable: boolean,
 tags: string[],
 };
+export type TailnetCountsData = {
+totalNodes: number,
+onlineNodes: number,
+offlineNodes: number,
+exitNodes: number,
+subnetRouters: number,
+users: number,
+activePreAuthKeys: number,
+activeApiKeys: number,
+pendingRoutes: number,
+};
+export type TailnetOverviewData = {
+counts: App.Data.Headscale.TailnetCountsData,
+attention: App.Data.Headscale.AttentionItemData[],
+};
 export type UserData = {
 id: string,
 name: string,
@@ -211,6 +252,9 @@ preAuthKeyCount: number,
 }
 }
 namespace Enums {
+export type ActivityAction = 'device.renamed' | 'device.tags-updated' | 'device.routes-updated' | 'device.expiry-changed' | 'device.deleted' | 'device.registered' | 'devices.tag-added' | 'devices.tag-removed' | 'devices.expired' | 'devices.deleted' | 'route.approved' | 'route.revoked' | 'routes.approved' | 'exit-node.changed' | 'user.created' | 'user.renamed' | 'user.deleted' | 'pre-auth-key.created' | 'pre-auth-key.expired' | 'pre-auth-key.deleted' | 'api-key.created' | 'api-key.expired' | 'api-key.deleted' | 'policy.saved' | 'auth.approved' | 'auth.rejected' | 'maintenance.ips-backfilled' | 'maintenance.demo-data-seeded';
+export type ActivityResult = 'succeeded' | 'partial' | 'failed';
+export type AttentionKind = 'pending-route' | 'expiring-node' | 'expiring-pre-auth-key' | 'expiring-api-key' | 'stale-node';
 export type BulkNodeAction = 'add-tag' | 'remove-tag' | 'expire' | 'delete' | 'approve-routes';
 export type BulkOperationStatus = 'queued' | 'finished' | 'failed';
 export type GrpcStatus = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16;

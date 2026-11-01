@@ -57,17 +57,27 @@ interface HeadscaleClient
      */
     public function expireNode(string $nodeId, ?CarbonInterface $expiry = null, bool $disableExpiry = false): NodeData;
 
-    public function registerNode(string $userName, string $nodeKey): NodeData;
+    /**
+     * This takes the auth ID a waiting device shows, not a node key, and does
+     * the same work as authRegister().
+     */
+    public function registerNode(string $userName, string $authId): NodeData;
 
     /**
-     * Without $confirmed this is a dry run that only reports the changes.
+     * Assign or remove IPs to match the server's configured prefixes.
+     *
+     * There is no dry run: without $confirmed headscale refuses with an error
+     * and reports nothing, so the changes are only known after they are made.
      */
     public function backfillNodeIps(bool $confirmed = false): BackfillResultData;
 
     /**
+     * Headscale only queues this registration. A device appears once the auth
+     * ID is registered to a user.
+     *
      * @param  list<string>  $routes
      */
-    public function debugCreateNode(string $userName, string $nodeKey, string $name, array $routes = []): NodeData;
+    public function debugCreateNode(string $userName, string $authId, string $name, array $routes = []): NodeData;
 
     /**
      * @return list<UserData>
@@ -111,13 +121,22 @@ interface HeadscaleClient
     public function listApiKeys(): array;
 
     /**
-     * The returned secret is only ever available from this one response.
+     * The returned secret is only ever available from this one response. Always
+     * pass an expiration, because headscale stores a missing one as Go's zero
+     * time, as it does for pre-auth keys.
      */
     public function createApiKey(?CarbonInterface $expiration = null): CreatedApiKeyData;
 
+    /**
+     * Pass the prefix or the ID. Headscale refuses a request with both.
+     */
     public function expireApiKey(?string $prefix = null, ?string $id = null): void;
 
-    public function deleteApiKey(string $prefix, ?string $id = null): void;
+    /**
+     * The route needs the prefix, so the ID can't be sent as well: headscale
+     * refuses a request with both.
+     */
+    public function deleteApiKey(string $prefix): void;
 
     public function getPolicy(): PolicyData;
 

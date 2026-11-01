@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\RecordsActivity;
 use App\Concerns\RespondsToHeadscale;
+use App\Enums\ActivityAction;
 use App\Enums\NodeExpiryAction;
 use App\Http\Requests\Devices\DestroyDeviceRequest;
 use App\Http\Requests\Devices\ExpireDeviceRequest;
@@ -21,7 +23,7 @@ use Inertia\Response;
 
 class DeviceController extends Controller
 {
-    use RespondsToHeadscale;
+    use RecordsActivity, RespondsToHeadscale;
 
     public function __construct(private readonly HeadscaleClient $headscale) {}
 
@@ -55,7 +57,14 @@ class DeviceController extends Controller
      */
     public function rename(RenameDeviceRequest $request, string $node): RedirectResponse
     {
-        $this->reportingFailureOn('name', fn () => $this->headscale->renameNode($node, $request->string('name')->toString()));
+        $name = $request->string('name')->toString();
+
+        $this->reportingFailureOn('name', fn () => $this->recording(
+            ActivityAction::DeviceRenamed,
+            $node,
+            "Renamed to {$name}",
+            fn () => $this->headscale->renameNode($node, $name),
+        ));
 
         return $this->backWithSuccess('Device renamed.');
     }
@@ -68,7 +77,12 @@ class DeviceController extends Controller
         /** @var list<string> $tags */
         $tags = $request->array('tags');
 
-        $this->reportingFailureOn('tags', fn () => $this->headscale->setTags($node, $tags));
+        $this->reportingFailureOn('tags', fn () => $this->recording(
+            ActivityAction::DeviceTagsUpdated,
+            $node,
+            $tags === [] ? 'No tags' : implode(', ', $tags),
+            fn () => $this->headscale->setTags($node, $tags),
+        ));
 
         return $this->backWithSuccess('Tags updated.');
     }
@@ -81,7 +95,12 @@ class DeviceController extends Controller
         /** @var list<string> $routes */
         $routes = $request->array('routes');
 
-        $this->reportingFailureOn('routes', fn () => $this->headscale->setApprovedRoutes($node, $routes));
+        $this->reportingFailureOn('routes', fn () => $this->recording(
+            ActivityAction::DeviceRoutesUpdated,
+            $node,
+            $routes === [] ? 'No routes' : implode(', ', $routes),
+            fn () => $this->headscale->setApprovedRoutes($node, $routes),
+        ));
 
         return $this->backWithSuccess('Approved routes updated.');
     }
@@ -93,17 +112,19 @@ class DeviceController extends Controller
     {
         $action = $request->enum('action', NodeExpiryAction::class);
 
-        match ($action) {
-            NodeExpiryAction::LogOutNow => $this->headscale->expireNode($node),
-            NodeExpiryAction::SetDate => $this->headscale->expireNode($node, $request->date('expiry')),
-            default => $this->headscale->expireNode($node, disableExpiry: true),
-        };
-
-        return $this->backWithSuccess(match ($action) {
+        $outcome = match ($action) {
             NodeExpiryAction::LogOutNow => 'Device logged out.',
             NodeExpiryAction::SetDate => 'Expiry updated.',
             default => 'Expiry disabled.',
+        };
+
+        $this->recording(ActivityAction::DeviceExpiryChanged, $node, $outcome, fn () => match ($action) {
+            NodeExpiryAction::LogOutNow => $this->headscale->expireNode($node),
+            NodeExpiryAction::SetDate => $this->headscale->expireNode($node, $request->date('expiry')),
+            default => $this->headscale->expireNode($node, disableExpiry: true),
         });
+
+        return $this->backWithSuccess($outcome);
     }
 
     /**
@@ -119,7 +140,7 @@ class DeviceController extends Controller
             ]);
         }
 
-        $this->headscale->deleteNode($node);
+        $this->recording(ActivityAction::DeviceDeleted, $node, $device->givenName, fn () => $this->headscale->deleteNode($node));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "{$device->givenName} deleted."]);
 

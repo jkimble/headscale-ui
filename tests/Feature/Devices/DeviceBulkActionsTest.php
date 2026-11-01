@@ -7,6 +7,7 @@ use App\Enums\GrpcStatus;
 use App\Exceptions\HeadscaleException;
 use App\Jobs\RunBulkNodeOperation;
 use App\Models\User;
+use App\Services\ActivityLog;
 use App\Services\Headscale\BulkOperationStore;
 use App\Services\Headscale\FakeHeadscaleClient;
 use App\Services\Headscale\HeadscaleClient;
@@ -32,7 +33,7 @@ function runBulkOperation(BulkNodeAction $action, array $nodeIds, ?string $tag =
     $store = app(BulkOperationStore::class);
     $operation = $store->create($action, count($nodeIds));
 
-    (new RunBulkNodeOperation($operation->id, $action, $nodeIds, $tag))->handle(app(HeadscaleClient::class), $store);
+    (new RunBulkNodeOperation($operation->id, $action, $nodeIds, $tag))->handle(app(HeadscaleClient::class), $store, app(ActivityLog::class));
 
     return $store->find($operation->id);
 }

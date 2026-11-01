@@ -20,6 +20,9 @@ class PreAuthKeyData extends Data
     #[Computed]
     public bool $isMasked;
 
+    #[Computed]
+    public bool $isUsable;
+
     /**
      * @param  list<string>  $aclTags
      */
@@ -38,5 +41,6 @@ class PreAuthKeyData extends Data
     ) {
         $this->expiryStatus = NodeExpiryStatus::fromExpiry($expiration);
         $this->isMasked = str_ends_with($key, '***');
+        $this->isUsable = $this->expiryStatus !== NodeExpiryStatus::Expired && ($reusable || ! $used);
     }
 }

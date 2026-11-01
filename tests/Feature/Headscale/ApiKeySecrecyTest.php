@@ -11,13 +11,16 @@ test('the api key never appears in a full page or deferred response', function (
     Http::fake([
         'headscale.test/api/v1/health' => Http::response($health, $status),
         'headscale.test/api/v1/node' => Http::response(['nodes' => [nodePayload()]]),
+        'headscale.test/api/v1/user' => Http::response(['users' => [userPayload()]]),
+        'headscale.test/api/v1/preauthkey' => Http::response(['preAuthKeys' => []]),
+        'headscale.test/api/v1/apikey' => Http::response(['apiKeys' => []]),
     ]);
 
     $this->actingAs(User::factory()->create());
 
     $this->get(route('dashboard'))->assertOk()->assertDontSee(LEAK_TEST_API_KEY);
 
-    $this->withHeaders(partialReloadHeaders('dashboard', 'nodes,headscaleStatus'))
+    $this->withHeaders(partialReloadHeaders('dashboard', 'overview,headscaleStatus'))
         ->get(route('dashboard'))
         ->assertOk()
         ->assertDontSee(LEAK_TEST_API_KEY);
@@ -32,7 +35,7 @@ test('the api key is never written into a failure message', function () {
     Http::fake(['headscale.test/api/v1/node' => Http::response(['code' => 16, 'message' => 'unauthorized'], 401)]);
 
     $this->actingAs(User::factory()->create())
-        ->withHeaders(partialReloadHeaders('dashboard', 'nodes'))
+        ->withHeaders(partialReloadHeaders('dashboard', 'overview'))
         ->get(route('dashboard'))
         ->assertOk()
         ->assertDontSee(LEAK_TEST_API_KEY);

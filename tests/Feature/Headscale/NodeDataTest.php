@@ -75,3 +75,20 @@ test('nanosecond timestamps from the live server parse', function () {
 
     expect($node->expiryStatus)->toBe(NodeExpiryStatus::ExpiringSoon);
 });
+
+test('an offline node unseen for over 30 days is stale', function (bool $online, int $daysAgo, bool $isStale) {
+    $node = NodeData::from(nodePayload([
+        'online' => $online,
+        'lastSeen' => now()->subDays($daysAgo)->toIso8601ZuluString(),
+    ]));
+
+    expect($node->isStale)->toBe($isStale);
+})->with([
+    'offline for 31 days' => [false, 31, true],
+    'offline for 29 days' => [false, 29, false],
+    'online, with an old last seen' => [true, 31, false],
+]);
+
+test('a node that has never been seen is not stale', function () {
+    expect(NodeData::from(nodePayload(['online' => false, 'lastSeen' => null]))->isStale)->toBeFalse();
+});
