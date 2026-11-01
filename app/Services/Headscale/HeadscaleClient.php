@@ -24,6 +24,8 @@ use Carbon\CarbonInterface;
 interface HeadscaleClient
 {
     /**
+     * Filtering by a user name that does not exist is an error, not an empty list.
+     *
      * @return list<NodeData>
      */
     public function listNodes(?string $userName = null): array;

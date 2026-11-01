@@ -298,10 +298,14 @@ class HttpHeadscaleClient implements HeadscaleClient
         return $response;
     }
 
+    /**
+     * Retry only failures on the way to headscale. Headscale itself reports
+     * lasting errors such as "user not found" as HTTP 500, so those are final.
+     */
     private function shouldRetry(Throwable $exception): bool
     {
         return $exception instanceof ConnectionException
-            || ($exception instanceof RequestException && $exception->response->serverError());
+            || ($exception instanceof RequestException && in_array($exception->response->status(), [502, 503, 504], true));
     }
 
     private function request(): PendingRequest

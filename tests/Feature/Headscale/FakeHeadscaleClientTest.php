@@ -32,6 +32,10 @@ test('nodes can be filtered by user name', function () {
     expect($names)->toBe(['carol']);
 });
 
+test('filtering nodes by an unknown user fails like the real server', function () {
+    $this->client->listNodes('nobody');
+})->throws(HeadscaleException::class, 'user not found');
+
 test('set tags replaces the whole list', function () {
     $node = $this->client->setTags('2', ['tag:server']);
 
@@ -114,14 +118,14 @@ test('a new api key is listed by prefix without its secret', function () {
 
     $prefixes = collect($this->client->listApiKeys())->pluck('prefix');
 
-    expect($prefixes)->toContain(str($created->apiKey)->after('hskey-api-')->before('-')->toString())
+    expect($prefixes)->toContain(str($created->apiKey)->beforeLast('-')->append('-***')->toString())
         ->and(json_encode($this->client->listApiKeys()))->not->toContain($created->apiKey);
 });
 
 test('api keys can be deleted by prefix', function () {
-    $this->client->deleteApiKey('kp4qmXv2');
+    $this->client->deleteApiKey('hskey-api-kp4qmXv2a1bc-***');
 
-    expect(collect($this->client->listApiKeys())->pluck('prefix'))->not->toContain('kp4qmXv2');
+    expect(collect($this->client->listApiKeys())->pluck('prefix'))->not->toContain('hskey-api-kp4qmXv2a1bc-***');
 });
 
 test('policy check accepts hujson comments and trailing commas', function () {

@@ -1,0 +1,5 @@
+{
+    "code": 2,
+    "message": "reading policy from path \"\": open : no such file or directory",
+    "details": []
+}

@@ -132,8 +132,8 @@ class FakeHeadscaleFixtures
                 '3' => self::preAuthKey('3', '2', $now->subDays(60), $now->subDays(30), ['used' => true]),
             ],
             'apiKeys' => [
-                '1' => self::apiKey('1', 'kp4qmXv2', $now->subMonths(6), $now->addMonths(6), $now->subMinutes(3)),
-                '2' => self::apiKey('2', 'r7TfLz9c', $now->subMonths(4), $now->addDays(6), $now->subDays(12)),
+                '1' => self::apiKey('1', 'hskey-api-kp4qmXv2a1bc-***', $now->subMonths(6), $now->addMonths(6), $now->subMinutes(3)),
+                '2' => self::apiKey('2', 'hskey-api-r7TfLz9cd2ef-***', $now->subMonths(4), $now->addDays(6), $now->subDays(12)),
             ],
             'policy' => [
                 'policy' => self::POLICY,
@@ -256,7 +256,7 @@ class FakeHeadscaleFixtures
      */
     public static function secret(string $kind): string
     {
-        return "hskey-{$kind}-".Str::lower(Str::random(12)).'-'.Str::random(48);
+        return "hskey-{$kind}-".Str::random(12).'-'.Str::random(64);
     }
 
     public static function timestamp(?CarbonImmutable $moment): ?string

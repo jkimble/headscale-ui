@@ -38,6 +38,10 @@ class FakeHeadscaleClient implements HeadscaleClient
     {
         $state = $this->state();
 
+        if ($userName !== null && ! collect($state['users'])->contains('name', $userName)) {
+            throw new HeadscaleException('user not found', GrpcStatus::Unknown);
+        }
+
         $nodes = collect($state['nodes'])
             ->filter(fn (array $node): bool => $userName === null || $state['users'][$node['userId']]['name'] === $userName)
             ->map(fn (array $node): array => $this->hydrateNode($node, $state))
@@ -277,7 +281,7 @@ class FakeHeadscaleClient implements HeadscaleClient
 
         $state['apiKeys'][$id] = FakeHeadscaleFixtures::apiKey(
             $id,
-            Str::of($secret)->after('hskey-api-')->before('-')->toString(),
+            Str::of($secret)->beforeLast('-')->append('-***')->toString(),
             CarbonImmutable::now(),
             $expiration === null ? null : CarbonImmutable::instance($expiration),
         );

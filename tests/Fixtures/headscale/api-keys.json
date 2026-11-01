@@ -1,0 +1,11 @@
+{
+    "apiKeys": [
+        {
+            "id": "52",
+            "prefix": "hskey-api-abcdefghijkl-***",
+            "expiration": "2055-06-21T19:33:48.845307682Z",
+            "createdAt": "2026-03-14T20:12:33.885241622Z",
+            "lastSeen": null
+        }
+    ]
+}

@@ -132,7 +132,7 @@ test('keys are never written to the cache store', function () {
     expect(serialize(Cache::getStore()))->not->toContain('hskey-auth-secret');
 });
 
-test('reads retry a server error once', function () {
+test('reads retry a gateway error once', function () {
     Sleep::fake();
 
     Http::fake(['headscale.test/api/v1/policy' => Http::sequence()
@@ -142,6 +142,14 @@ test('reads retry a server error once', function () {
     expect($this->client->getPolicy()->policy)->toBe('{}');
 
     Http::assertSentCount(2);
+});
+
+test('reads do not retry an error from headscale itself', function () {
+    Http::fake(['headscale.test/api/v1/policy' => Http::response(headscaleFixture('policy-unreadable-error'), 500)]);
+
+    expect(fn () => $this->client->getPolicy())->toThrow(HeadscaleException::class);
+
+    Http::assertSentCount(1);
 });
 
 test('reads do not retry a client error', function () {
@@ -199,5 +207,80 @@ test('a connection failure becomes an unavailable exception', function () {
     } catch (HeadscaleException $exception) {
         expect($exception->status)->toBe(GrpcStatus::Unavailable)
             ->and($exception->userMessage())->toBe('Headscale is unavailable right now.');
+    }
+});
+
+test('a captured node list hydrates', function () {
+    Http::fake(['headscale.test/api/v1/node' => Http::response(headscaleFixture('nodes'))]);
+
+    $nodes = $this->client->listNodes();
+
+    expect($nodes)->toHaveCount(4)
+        ->and($nodes[0]->id)->toBe('71')
+        ->and($nodes[0]->name)->toBe('Alex’s MacBook Air')
+        ->and($nodes[0]->givenName)->toBe('alexs-macbook-air')
+        ->and($nodes[0]->ipAddresses)->toBe(['100.64.77.71'])
+        ->and($nodes[0]->expiry)->toBeNull()
+        ->and($nodes[0]->preAuthKey)->toBeNull()
+        ->and($nodes[0]->registerMethod)->toBe(RegisterMethod::Cli)
+        ->and($nodes[0]->user->name)->toBe('alex')
+        ->and($nodes[3]->online)->toBeFalse();
+});
+
+test('a captured user list hydrates', function () {
+    Http::fake(['headscale.test/api/v1/user' => Http::response(headscaleFixture('users'))]);
+
+    $users = $this->client->listUsers();
+
+    expect($users)->toHaveCount(1)
+        ->and($users[0]->email)->toBe('')
+        ->and($users[0]->provider)->toBe('');
+});
+
+test('a captured api key list hydrates', function () {
+    Http::fake(['headscale.test/api/v1/apikey' => Http::response(headscaleFixture('api-keys'))]);
+
+    $key = $this->client->listApiKeys()[0];
+
+    expect($key->prefix)->toBe('hskey-api-abcdefghijkl-***')
+        ->and($key->lastSeen)->toBeNull();
+});
+
+test('a captured not found error is reported in plain language', function () {
+    Http::fake(['headscale.test/api/v1/node/999' => Http::response(headscaleFixture('node-not-found-error'), 404)]);
+
+    try {
+        $this->client->getNode('999');
+
+        $this->fail('Expected a HeadscaleException.');
+    } catch (HeadscaleException $exception) {
+        expect($exception->status)->toBe(GrpcStatus::NotFound)
+            ->and($exception->userMessage())->toBe('That item no longer exists on headscale.');
+    }
+});
+
+test('filtering nodes by an unknown user is an error, not an empty list', function () {
+    Http::fake(['headscale.test/api/v1/node?user=nobody' => Http::response(headscaleFixture('unknown-user-filter-error'), 500)]);
+
+    try {
+        $this->client->listNodes('nobody');
+
+        $this->fail('Expected a HeadscaleException.');
+    } catch (HeadscaleException $exception) {
+        expect($exception->status)->toBe(GrpcStatus::Unknown)
+            ->and($exception->userMessage())->toBe('User not found');
+    }
+});
+
+test('an unreadable policy keeps the reason headscale gave', function () {
+    Http::fake(['headscale.test/api/v1/policy' => Http::response(headscaleFixture('policy-unreadable-error'), 500)]);
+
+    try {
+        $this->client->getPolicy();
+
+        $this->fail('Expected a HeadscaleException.');
+    } catch (HeadscaleException $exception) {
+        expect($exception->status)->toBe(GrpcStatus::Unknown)
+            ->and($exception->getMessage())->toContain('reading policy from path');
     }
 });

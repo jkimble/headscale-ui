@@ -58,6 +58,17 @@ function useHeadscaleHttpDriver(): void
 }
 
 /**
+ * Load a response captured from a real headscale server, with its names and
+ * keys replaced.
+ *
+ * @return array<string, mixed>
+ */
+function headscaleFixture(string $name): array
+{
+    return json_decode((string) file_get_contents(__DIR__."/Fixtures/headscale/{$name}.json"), true);
+}
+
+/**
  * Build the headers of a partial reload, as sent for deferred props and polling.
  *
  * @return array<string, string>
