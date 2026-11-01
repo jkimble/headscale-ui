@@ -49,12 +49,13 @@ class HeadscaleException extends RuntimeException
      * Get the message to show the operator, which never exposes a gRPC code.
      *
      * Headscale's own wording is kept where it explains what to fix. It also
-     * reports many plain errors as Unknown, where its wording is all there is.
+     * reports many plain errors as Unknown or Internal, such as a refused new
+     * user, where its wording is all there is.
      */
     public function userMessage(): string
     {
         return match ($this->status) {
-            GrpcStatus::InvalidArgument, GrpcStatus::FailedPrecondition, GrpcStatus::AlreadyExists, GrpcStatus::Unknown => ucfirst($this->getMessage()),
+            GrpcStatus::InvalidArgument, GrpcStatus::FailedPrecondition, GrpcStatus::AlreadyExists, GrpcStatus::Unknown, GrpcStatus::Internal => ucfirst($this->getMessage()),
             null => 'Headscale returned an unexpected response.',
             default => $this->status->description(),
         };

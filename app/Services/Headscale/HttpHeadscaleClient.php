@@ -155,7 +155,7 @@ class HttpHeadscaleClient implements HeadscaleClient
     }
 
     public function createPreAuthKey(
-        string $userId,
+        ?string $userId,
         bool $reusable = false,
         bool $ephemeral = false,
         ?CarbonInterface $expiration = null,

@@ -182,7 +182,10 @@ class FakeHeadscaleClient implements HeadscaleClient
     {
         $state = $this->state();
 
-        $this->findUser($userId, $state);
+        if ($this->findUser($userId, $state)['provider'] === 'oidc') {
+            throw new HeadscaleException('cannot edit OIDC user', GrpcStatus::Unknown);
+        }
+
         $this->assertUserNameIsFree($newName, $state);
 
         $state['users'][$userId]['name'] = $newName;
@@ -220,7 +223,7 @@ class FakeHeadscaleClient implements HeadscaleClient
     }
 
     public function createPreAuthKey(
-        string $userId,
+        ?string $userId,
         bool $reusable = false,
         bool $ephemeral = false,
         ?CarbonInterface $expiration = null,
@@ -228,7 +231,13 @@ class FakeHeadscaleClient implements HeadscaleClient
     ): PreAuthKeyData {
         $state = $this->state();
 
-        $this->findUser($userId, $state);
+        if ($userId === null && $aclTags === []) {
+            throw new HeadscaleException('auth-key must be either tagged or owned by user', GrpcStatus::Unknown);
+        }
+
+        if ($userId !== null) {
+            $this->findUser($userId, $state);
+        }
 
         $id = $this->nextId($state);
 
@@ -507,7 +516,7 @@ class FakeHeadscaleClient implements HeadscaleClient
     {
         return [
             ...Arr::except($key, ['userId']),
-            'user' => $state['users'][$key['userId']] ?? null,
+            'user' => $key['userId'] === null ? null : ($state['users'][$key['userId']] ?? null),
         ];
     }
 
@@ -557,7 +566,7 @@ class FakeHeadscaleClient implements HeadscaleClient
     private function assertUserNameIsFree(string $name, array $state): void
     {
         if (collect($state['users'])->contains('name', $name)) {
-            throw new HeadscaleException('user already exists', GrpcStatus::AlreadyExists);
+            throw new HeadscaleException('creating user: user already exists', GrpcStatus::Internal);
         }
     }
 
