@@ -248,6 +248,15 @@ class HttpHeadscaleClient implements HeadscaleClient
         ));
     }
 
+    public function setApprovedRoutesInBulk(array $routesByNodeId): array
+    {
+        return $this->sendInBulk(array_map(
+            fn (string|int $nodeId): Closure => fn (PendingRequest $request): mixed => $request
+                ->post("node/{$nodeId}/approve_routes", ['routes' => $routesByNodeId[$nodeId]]),
+            array_combine(array_keys($routesByNodeId), array_keys($routesByNodeId)),
+        ));
+    }
+
     public function expireNodesInBulk(array $nodeIds): array
     {
         return $this->sendInBulk(array_map(

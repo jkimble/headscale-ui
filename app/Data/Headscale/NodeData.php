@@ -11,7 +11,7 @@ use Spatie\LaravelData\Data;
 
 class NodeData extends Data
 {
-    private const array EXIT_ROUTES = ['0.0.0.0/0', '::/0'];
+    public const array EXIT_ROUTES = ['0.0.0.0/0', '::/0'];
 
     #[Computed]
     public ?string $ipv4;
