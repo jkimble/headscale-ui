@@ -46,7 +46,7 @@ export function BulkOperationStatus({
             <AlertTitle>
                 {operation.status === 'failed'
                     ? `${operation.label} could not finish`
-                    : `${operation.label}: ${succeeded} of ${operation.total} succeeded`}
+                    : `${operation.label}: ${succeeded} of ${operation.total} ${operation.total === 1 ? 'device' : 'devices'} succeeded`}
             </AlertTitle>
             {(operation.failureMessage || failures.length > 0) && (
                 <AlertDescription>
