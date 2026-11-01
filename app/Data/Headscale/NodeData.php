@@ -3,12 +3,35 @@
 namespace App\Data\Headscale;
 
 use App\Data\Casts\HeadscaleTimestamp;
+use App\Enums\NodeExpiryStatus;
 use App\Enums\RegisterMethod;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Data;
 
 class NodeData extends Data
 {
+    private const array EXIT_ROUTES = ['0.0.0.0/0', '::/0'];
+
+    #[Computed]
+    public ?string $ipv4;
+
+    #[Computed]
+    public ?string $ipv6;
+
+    #[Computed]
+    public bool $isExitNode;
+
+    #[Computed]
+    public bool $isSubnetRouter;
+
+    /** @var list<string> */
+    #[Computed]
+    public array $pendingRoutes;
+
+    #[Computed]
+    public NodeExpiryStatus $expiryStatus;
+
     /**
      * @param  list<string>  $ipAddresses
      * @param  list<string>  $approvedRoutes
@@ -38,5 +61,12 @@ class NodeData extends Data
         public array $availableRoutes = [],
         public array $subnetRoutes = [],
         public array $tags = [],
-    ) {}
+    ) {
+        $this->ipv4 = collect($ipAddresses)->first(fn (string $address): bool => ! str_contains($address, ':'));
+        $this->ipv6 = collect($ipAddresses)->first(fn (string $address): bool => str_contains($address, ':'));
+        $this->isExitNode = array_intersect($availableRoutes, self::EXIT_ROUTES) !== [];
+        $this->isSubnetRouter = array_diff($availableRoutes, self::EXIT_ROUTES) !== [];
+        $this->pendingRoutes = array_values(array_diff($availableRoutes, $approvedRoutes));
+        $this->expiryStatus = NodeExpiryStatus::fromExpiry($expiry);
+    }
 }

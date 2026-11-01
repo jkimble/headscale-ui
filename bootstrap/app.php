@@ -1,12 +1,16 @@
 <?php
 
+use App\Enums\GrpcStatus;
+use App\Exceptions\HeadscaleException;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -27,4 +31,27 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->throttle(fn (Throwable $exception) => $exception instanceof HeadscaleException
+            ? Limit::perMinute(2)
+            : Limit::none());
+
+        $exceptions->render(function (HeadscaleException $exception, Request $request) {
+            if ($request->is('api/*')) {
+                return null;
+            }
+
+            if (! $request->isMethod('GET')) {
+                Inertia::flash('toast', ['type' => 'error', 'message' => $exception->userMessage()]);
+
+                return back();
+            }
+
+            $isMissing = $exception->status === GrpcStatus::NotFound;
+
+            return Inertia::render('errors/headscale', [
+                'title' => $isMissing ? 'Not found' : 'Headscale is unavailable',
+                'message' => $exception->userMessage(),
+            ])->toResponse($request)->setStatusCode($isMissing ? 404 : 503);
+        });
     })->create();

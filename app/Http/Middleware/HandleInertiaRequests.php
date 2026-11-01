@@ -60,6 +60,7 @@ class HandleInertiaRequests extends Middleware
             'headscale' => [
                 'usesFakeData' => config('headscale.driver') === 'fake',
                 'pollMs' => config('headscale.poll_ms'),
+                'baseDomain' => config('headscale.base_domain'),
             ],
             'headscaleStatus' => Inertia::defer(
                 fn () => app(HeadscaleStatusChecker::class)->check(),

@@ -11,6 +11,20 @@ lastSeen: string | null,
 export type BackfillResultData = {
 changes: string[],
 };
+export type BulkItemResultData = {
+nodeId: string,
+nodeName: string,
+succeeded: boolean,
+message: string | null,
+};
+export type BulkOperationData = {
+id: string,
+label: string,
+total: number,
+status: App.Enums.BulkOperationStatus,
+results: App.Data.Headscale.BulkItemResultData[],
+failureMessage: string | null,
+};
 export type CreatedApiKeyData = {
 apiKey: string,
 };
@@ -22,6 +36,12 @@ export type HealthData = {
 databaseConnectivity: boolean,
 };
 export type NodeData = {
+ipv4: string | null,
+ipv6: string | null,
+isExitNode: boolean,
+isSubnetRouter: boolean,
+pendingRoutes: string[],
+expiryStatus: App.Enums.NodeExpiryStatus,
 id: string,
 name: string,
 givenName: string,
@@ -56,6 +76,10 @@ expiration: string | null,
 createdAt: string | null,
 aclTags: string[],
 };
+export type TagCatalogData = {
+policyReadable: boolean,
+tags: string[],
+};
 export type UserData = {
 id: string,
 name: string,
@@ -69,8 +93,12 @@ createdAt: string | null,
 }
 }
 namespace Enums {
+export type BulkNodeAction = 'add-tag' | 'remove-tag' | 'expire' | 'delete';
+export type BulkOperationStatus = 'queued' | 'finished' | 'failed';
 export type GrpcStatus = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16;
 export type HeadscaleHealthState = 'healthy' | 'degraded' | 'unreachable';
+export type NodeExpiryAction = 'log-out-now' | 'set-date' | 'disable';
+export type NodeExpiryStatus = 'never' | 'active' | 'expiring-soon' | 'expired';
 export type RegisterMethod = 'REGISTER_METHOD_UNSPECIFIED' | 'REGISTER_METHOD_AUTH_KEY' | 'REGISTER_METHOD_CLI' | 'REGISTER_METHOD_OIDC';
 }
 }

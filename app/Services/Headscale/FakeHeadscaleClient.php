@@ -13,11 +13,14 @@ use App\Data\Headscale\UserData;
 use App\Enums\GrpcStatus;
 use App\Enums\RegisterMethod;
 use App\Exceptions\HeadscaleException;
+use App\Rules\Cidr;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Closure;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use JsonException;
 
 /**
  * An in-process headscale server for developing and demoing with no real one.
@@ -34,7 +37,7 @@ class FakeHeadscaleClient implements HeadscaleClient
 
     private const string STATE_CACHE_KEY = 'headscale.fake.state';
 
-    public function listNodes(?string $userName = null): array
+    public function listNodes(?string $userName = null, bool $fresh = false): array
     {
         $state = $this->state();
 
@@ -89,7 +92,7 @@ class FakeHeadscaleClient implements HeadscaleClient
     public function setApprovedRoutes(string $nodeId, array $routes): NodeData
     {
         foreach ($routes as $route) {
-            if (! $this->isCidr($route)) {
+            if (! Cidr::isValid($route)) {
                 throw new HeadscaleException("parsing route: {$route} is not a valid prefix", GrpcStatus::InvalidArgument);
             }
         }
@@ -336,8 +339,10 @@ class FakeHeadscaleClient implements HeadscaleClient
 
     public function checkPolicy(string $policy): void
     {
-        if (! json_validate($this->stripHuJson($policy))) {
-            throw new HeadscaleException('parsing HuJSON: '.json_last_error_msg(), GrpcStatus::InvalidArgument);
+        try {
+            HuJson::decode($policy);
+        } catch (JsonException $exception) {
+            throw new HeadscaleException('parsing HuJSON: '.$exception->getMessage(), GrpcStatus::InvalidArgument);
         }
     }
 
@@ -361,6 +366,45 @@ class FakeHeadscaleClient implements HeadscaleClient
     public function health(): HealthData
     {
         return new HealthData(databaseConnectivity: true);
+    }
+
+    public function setTagsInBulk(array $tagsByNodeId): array
+    {
+        $outcomes = [];
+
+        foreach ($tagsByNodeId as $nodeId => $tags) {
+            $outcomes[$nodeId] = $this->outcomeOf(fn () => $this->setTags((string) $nodeId, $tags));
+        }
+
+        return $outcomes;
+    }
+
+    public function expireNodesInBulk(array $nodeIds): array
+    {
+        return collect($nodeIds)
+            ->mapWithKeys(fn (string $nodeId): array => [$nodeId => $this->outcomeOf(fn () => $this->expireNode($nodeId))])
+            ->all();
+    }
+
+    public function deleteNodesInBulk(array $nodeIds): array
+    {
+        return collect($nodeIds)
+            ->mapWithKeys(fn (string $nodeId): array => [$nodeId => $this->outcomeOf(fn () => $this->deleteNode($nodeId))])
+            ->all();
+    }
+
+    /**
+     * Run a call, returning null on success or the operator's message on failure.
+     */
+    private function outcomeOf(Closure $call): ?string
+    {
+        try {
+            $call();
+
+            return null;
+        } catch (HeadscaleException $exception) {
+            return $exception->userMessage();
+        }
     }
 
     /**
@@ -513,17 +557,6 @@ class FakeHeadscaleClient implements HeadscaleClient
         }
     }
 
-    private function isCidr(string $route): bool
-    {
-        [$address, $prefix] = array_pad(explode('/', $route, 2), 2, null);
-
-        if ($prefix === null || ! ctype_digit($prefix) || filter_var($address, FILTER_VALIDATE_IP) === false) {
-            return false;
-        }
-
-        return (int) $prefix <= (str_contains($address, ':') ? 128 : 32);
-    }
-
     /**
      * List the tags declared in a policy's tagOwners block.
      *
@@ -531,22 +564,6 @@ class FakeHeadscaleClient implements HeadscaleClient
      */
     private function tagsDeclaredIn(string $policy): array
     {
-        if (preg_match('/"tagOwners"\s*:\s*\{(.*?)\}/s', $policy, $block) !== 1) {
-            return [];
-        }
-
-        preg_match_all('/"(tag:[^"]+)"\s*:/', $block[1], $tags);
-
-        return $tags[1];
-    }
-
-    /**
-     * Reduce HuJSON to JSON by removing line comments and trailing commas.
-     */
-    private function stripHuJson(string $policy): string
-    {
-        $withoutComments = (string) preg_replace('/^\s*\/\/.*$/m', '', $policy);
-
-        return (string) preg_replace('/,(\s*[}\]])/', '$1', $withoutComments);
+        return array_map(strval(...), array_keys(HuJson::decode($policy)['tagOwners'] ?? []));
     }
 }
