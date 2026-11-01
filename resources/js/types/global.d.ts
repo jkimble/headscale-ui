@@ -12,7 +12,11 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             sidebarOpen: boolean;
-            headscale?: { usesFakeData: boolean; pollMs: number };
+            headscale?: {
+                usesFakeData: boolean;
+                pollMs: number;
+                baseDomain: string | null;
+            };
             headscaleStatus?: App.Data.Headscale.HeadscaleStatusData;
             [key: string]: unknown;
         };
