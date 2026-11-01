@@ -15,6 +15,7 @@ use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
@@ -32,6 +33,8 @@ class HttpHeadscaleClient implements HeadscaleClient
 
     private const int CACHE_SECONDS = 5;
 
+    private const int BULK_CONCURRENCY = 5;
+
     private const string NODES_CACHE_KEY = 'hs.nodes';
 
     private const string USERS_CACHE_KEY = 'hs.users';
@@ -45,8 +48,12 @@ class HttpHeadscaleClient implements HeadscaleClient
         private readonly bool $insecureTls = false,
     ) {}
 
-    public function listNodes(?string $userName = null): array
+    public function listNodes(?string $userName = null, bool $fresh = false): array
     {
+        if ($fresh) {
+            Cache::forget(self::NODES_CACHE_KEY);
+        }
+
         if ($userName !== null) {
             return $this->hydrateList(NodeData::class, $this->read('node', ['user' => $userName])->json('nodes') ?? []);
         }
@@ -232,6 +239,65 @@ class HttpHeadscaleClient implements HeadscaleClient
         return HealthData::from($this->remember(self::HEALTH_CACHE_KEY, fn (): array => $this->read('health')->json() ?? []));
     }
 
+    public function setTagsInBulk(array $tagsByNodeId): array
+    {
+        return $this->sendInBulk(array_map(
+            fn (string|int $nodeId): Closure => fn (PendingRequest $request): mixed => $request
+                ->post("node/{$nodeId}/tags", ['tags' => $tagsByNodeId[$nodeId]]),
+            array_combine(array_keys($tagsByNodeId), array_keys($tagsByNodeId)),
+        ));
+    }
+
+    public function expireNodesInBulk(array $nodeIds): array
+    {
+        return $this->sendInBulk(array_map(
+            fn (string $nodeId): Closure => fn (PendingRequest $request): mixed => $request->post("node/{$nodeId}/expire"),
+            array_combine($nodeIds, $nodeIds),
+        ));
+    }
+
+    public function deleteNodesInBulk(array $nodeIds): array
+    {
+        return $this->sendInBulk(array_map(
+            fn (string $nodeId): Closure => fn (PendingRequest $request): mixed => $request->delete("node/{$nodeId}"),
+            array_combine($nodeIds, $nodeIds),
+        ));
+    }
+
+    /**
+     * Send one mutation per node concurrently, turning each result into its own
+     * outcome so that one failure cannot hide the others.
+     *
+     * @param  array<array-key, Closure(PendingRequest): mixed>  $requests
+     * @return array<array-key, string|null>
+     */
+    private function sendInBulk(array $requests): array
+    {
+        if ($requests === []) {
+            return [];
+        }
+
+        $responses = Http::pool(function (Pool $pool) use ($requests): void {
+            foreach ($requests as $nodeId => $request) {
+                $request($this->configure($pool->as((string) $nodeId)));
+            }
+        }, concurrency: self::BULK_CONCURRENCY);
+
+        Cache::forget(self::NODES_CACHE_KEY);
+
+        return array_map(function (mixed $response): ?string {
+            if ($response instanceof ConnectionException) {
+                return HeadscaleException::fromConnectionFailure($response)->userMessage();
+            }
+
+            if (! $response instanceof Response) {
+                return 'Headscale returned an unexpected response.';
+            }
+
+            return $response->failed() ? HeadscaleException::fromResponse($response)->userMessage() : null;
+        }, $responses);
+    }
+
     /**
      * Cache a read briefly so polling browser tabs cannot hammer headscale.
      *
@@ -310,9 +376,14 @@ class HttpHeadscaleClient implements HeadscaleClient
 
     private function request(): PendingRequest
     {
-        return Http::baseUrl($this->url.'/api/v1')
-            ->withToken($this->apiKey)
+        return $this->configure(Http::acceptJson());
+    }
+
+    private function configure(PendingRequest $request): PendingRequest
+    {
+        return $request->baseUrl($this->url.'/api/v1')
             ->acceptJson()
+            ->withToken($this->apiKey)
             ->connectTimeout(self::CONNECT_TIMEOUT_SECONDS)
             ->timeout(self::TIMEOUT_SECONDS)
             ->when($this->insecureTls, fn (PendingRequest $request): PendingRequest => $request->withoutVerifying());

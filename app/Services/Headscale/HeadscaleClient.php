@@ -25,10 +25,11 @@ interface HeadscaleClient
 {
     /**
      * Filtering by a user name that does not exist is an error, not an empty list.
+     * Pass $fresh before a read-modify-write, which must not act on a cached list.
      *
      * @return list<NodeData>
      */
-    public function listNodes(?string $userName = null): array;
+    public function listNodes(?string $userName = null, bool $fresh = false): array;
 
     public function getNode(string $nodeId): NodeData;
 
@@ -132,4 +133,30 @@ interface HeadscaleClient
     public function authReject(string $authId): void;
 
     public function health(): HealthData;
+
+    /**
+     * Replace the tags of many nodes. Headscale has no batch endpoints, so these
+     * are separate calls and each returns its own outcome, keyed by node ID, as
+     * null on success or a message for the operator on failure.
+     *
+     * @param  array<array-key, list<string>>  $tagsByNodeId
+     * @return array<array-key, string|null>
+     */
+    public function setTagsInBulk(array $tagsByNodeId): array;
+
+    /**
+     * Log out many nodes, reporting each one's outcome as setTagsInBulk() does.
+     *
+     * @param  list<string>  $nodeIds
+     * @return array<array-key, string|null>
+     */
+    public function expireNodesInBulk(array $nodeIds): array;
+
+    /**
+     * Delete many nodes, reporting each one's outcome as setTagsInBulk() does.
+     *
+     * @param  list<string>  $nodeIds
+     * @return array<array-key, string|null>
+     */
+    public function deleteNodesInBulk(array $nodeIds): array;
 }
