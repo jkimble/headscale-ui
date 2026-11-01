@@ -78,7 +78,7 @@ class FakeHeadscaleClient implements HeadscaleClient
 
     public function setTags(string $nodeId, array $tags): NodeData
     {
-        $permittedTags = $this->tagsDeclaredIn($this->state()['policy']['policy']);
+        $permittedTags = $this->tagsDeclaredIn($this->state()['policy']['policy'] ?? '{}');
 
         foreach ($tags as $tag) {
             if (! str_starts_with($tag, 'tag:') || ! in_array($tag, $permittedTags, true)) {
@@ -327,11 +327,27 @@ class FakeHeadscaleClient implements HeadscaleClient
 
     public function getPolicy(): PolicyData
     {
-        return PolicyData::from($this->state()['policy']);
+        $mode = $this->policyMode();
+
+        if ($mode === 'no-file') {
+            throw new HeadscaleException('reading policy from path "": open : no such file or directory', GrpcStatus::Unknown);
+        }
+
+        $policy = $this->state()['policy'];
+
+        if ($policy === null) {
+            throw new HeadscaleException('loading ACL from database: acl policy not found', GrpcStatus::Unknown);
+        }
+
+        return PolicyData::from($mode === 'file' ? [...$policy, 'updatedAt' => null] : $policy);
     }
 
     public function setPolicy(string $policy): PolicyData
     {
+        if (in_array($this->policyMode(), ['file', 'no-file'], true)) {
+            throw new HeadscaleException("update is disabled for modes other than 'database'", GrpcStatus::Unknown);
+        }
+
         $this->checkPolicy($policy);
 
         $state = $this->state();
@@ -432,7 +448,7 @@ class FakeHeadscaleClient implements HeadscaleClient
      */
     private function state(): array
     {
-        return Cache::rememberForever(self::STATE_CACHE_KEY, FakeHeadscaleFixtures::state(...));
+        return Cache::rememberForever($this->stateCacheKey(), fn (): array => FakeHeadscaleFixtures::state($this->policyMode() !== 'unset'));
     }
 
     /**
@@ -440,7 +456,17 @@ class FakeHeadscaleClient implements HeadscaleClient
      */
     private function save(array $state): void
     {
-        Cache::forever(self::STATE_CACHE_KEY, $state);
+        Cache::forever($this->stateCacheKey(), $state);
+    }
+
+    private function stateCacheKey(): string
+    {
+        return self::STATE_CACHE_KEY.'.'.$this->policyMode();
+    }
+
+    private function policyMode(): string
+    {
+        return config()->string('headscale.fake_policy');
     }
 
     /**

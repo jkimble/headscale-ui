@@ -17,6 +17,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Fake Driver Policy
+    |--------------------------------------------------------------------------
+    |
+    | Which policy setup the fake driver acts out, so every state of the policy
+    | page can be seen with no server: "database", "unset" for database mode
+    | with no policy yet, "file" for a policy file, or "no-file" for file mode
+    | with no file. Each one keeps its own fake data.
+    |
+    */
+
+    'fake_policy' => env('HEADSCALE_FAKE_POLICY', 'database'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Server
     |--------------------------------------------------------------------------
     |
