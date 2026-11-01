@@ -29,6 +29,9 @@
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
+        <env name="HEADSCALE_DRIVER" value="fake"/>
+        <env name="HEADSCALE_URL" value="https://headscale.test"/>
+        <env name="HEADSCALE_API_KEY" value="hskey-api-test-do-not-leak"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
