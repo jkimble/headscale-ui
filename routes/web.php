@@ -3,6 +3,7 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeviceBulkController;
 use App\Http\Controllers\DeviceController;
+use App\Http\Controllers\PolicyController;
 use App\Http\Controllers\PreAuthKeyController;
 use App\Http\Controllers\RouteController;
 use App\Http\Controllers\UserController;
@@ -31,6 +32,12 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('pre-auth-keys/{preAuthKey}', [PreAuthKeyController::class, 'destroy'])
         ->whereNumber('preAuthKey')
         ->name('pre-auth-keys.destroy');
+
+    Route::get('policy', [PolicyController::class, 'index'])->name('policy.index');
+    Route::post('policy/check', [PolicyController::class, 'check'])->name('policy.check');
+    Route::put('policy', [PolicyController::class, 'update'])
+        ->middleware(RequirePassword::class)
+        ->name('policy.update');
 
     Route::get('routes', [RouteController::class, 'index'])->name('routes.index');
     Route::post('routes/approve', [RouteController::class, 'approve'])->name('routes.approve');

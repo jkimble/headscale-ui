@@ -1,6 +1,30 @@
 declare namespace App {
 namespace Data {
+export type PolicyVersionData = {
+id: number,
+body: string,
+author: string | null,
+note: string | null,
+createdAt: string,
+};
 namespace Headscale {
+export type AccessMatrixCellData = {
+sourceId: string,
+destinationId: string,
+ports: string[],
+ruleNumbers: number[],
+};
+export type AccessMatrixData = {
+nodes: App.Data.Headscale.AccessMatrixNodeData[],
+cells: App.Data.Headscale.AccessMatrixCellData[],
+allowsEverything: boolean,
+};
+export type AccessMatrixNodeData = {
+id: string,
+name: string,
+owner: string | null,
+tags: string[],
+};
 export type ApiKeyData = {
 id: string,
 prefix: string,
@@ -75,9 +99,69 @@ availableRoutes: string[],
 subnetRoutes: string[],
 tags: string[],
 };
+export type PolicyAnalysisData = {
+rules: App.Data.Headscale.PolicyRuleData[],
+groups: App.Data.Headscale.PolicyGroupData[],
+tagOwners: App.Data.Headscale.PolicyTagOwnerData[],
+hosts: App.Data.Headscale.PolicyHostData[],
+ssh: App.Data.Headscale.PolicySshRuleData[],
+matrix: App.Data.Headscale.AccessMatrixData,
+warnings: string[],
+otherSections: string[],
+};
+export type PolicyCheckData = {
+valid: boolean,
+message: string | null,
+line: number | null,
+column: number | null,
+warnings: string[],
+};
 export type PolicyData = {
 policy: string,
 updatedAt: string | null,
+};
+export type PolicyDestinationData = {
+selector: App.Data.Headscale.PolicySelectorData,
+ports: string[],
+};
+export type PolicyGroupData = {
+name: string,
+members: App.Data.Headscale.PolicySelectorData[],
+};
+export type PolicyHostData = {
+host: App.Data.Headscale.PolicySelectorData,
+address: string,
+};
+export type PolicyRuleData = {
+number: number,
+kind: App.Enums.PolicyRuleKind,
+sources: App.Data.Headscale.PolicySelectorData[],
+destinations: App.Data.Headscale.PolicyDestinationData[],
+via: string[],
+capabilities: string[],
+};
+export type PolicySelectorData = {
+value: string,
+kind: App.Enums.PolicySelectorKind,
+description: string | null,
+nodeIds: string[],
+routedByNodeIds: string[],
+};
+export type PolicySnapshotData = {
+isEditable: boolean,
+status: App.Enums.PolicyStatus,
+body: string,
+updatedAt: string | null,
+};
+export type PolicySshRuleData = {
+action: string,
+sources: App.Data.Headscale.PolicySelectorData[],
+destinations: App.Data.Headscale.PolicySelectorData[],
+users: string[],
+};
+export type PolicyTagOwnerData = {
+tag: App.Data.Headscale.PolicySelectorData,
+owners: App.Data.Headscale.PolicySelectorData[],
 };
 export type PreAuthKeyData = {
 expiryStatus: App.Enums.NodeExpiryStatus,
@@ -134,6 +218,9 @@ export type HeadscaleHealthState = 'healthy' | 'degraded' | 'unreachable';
 export type KeyExpiryPreset = '1h' | '1d' | '7d' | '30d' | '90d' | 'custom' | 'never';
 export type NodeExpiryAction = 'log-out-now' | 'set-date' | 'disable';
 export type NodeExpiryStatus = 'never' | 'active' | 'expiring-soon' | 'expired';
+export type PolicyRuleKind = 'acl' | 'grant';
+export type PolicySelectorKind = 'wildcard' | 'user' | 'group' | 'tag' | 'autogroup' | 'host' | 'address';
+export type PolicyStatus = 'stored' | 'not-set' | 'file-backed' | 'file-missing';
 export type RegisterMethod = 'REGISTER_METHOD_UNSPECIFIED' | 'REGISTER_METHOD_AUTH_KEY' | 'REGISTER_METHOD_CLI' | 'REGISTER_METHOD_OIDC';
 }
 }

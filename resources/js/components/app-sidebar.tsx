@@ -4,9 +4,11 @@ import {
     LayoutGrid,
     MonitorSmartphone,
     Route,
+    ShieldCheck,
     Users,
 } from 'lucide-react';
 import DeviceController from '@/actions/App/Http/Controllers/DeviceController';
+import PolicyController from '@/actions/App/Http/Controllers/PolicyController';
 import PreAuthKeyController from '@/actions/App/Http/Controllers/PreAuthKeyController';
 import RouteController from '@/actions/App/Http/Controllers/RouteController';
 import UserController from '@/actions/App/Http/Controllers/UserController';
@@ -50,6 +52,11 @@ const mainNavItems: NavItem[] = [
         title: 'Pre-auth keys',
         href: PreAuthKeyController.index(),
         icon: KeyRound,
+    },
+    {
+        title: 'Policy',
+        href: PolicyController.index(),
+        icon: ShieldCheck,
     },
 ];
 

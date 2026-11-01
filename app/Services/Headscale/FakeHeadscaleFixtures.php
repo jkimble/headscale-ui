@@ -19,7 +19,7 @@ use Illuminate\Support\Str;
  *     nodes: array<array-key, Record>,
  *     preAuthKeys: array<array-key, Record>,
  *     apiKeys: array<array-key, Record>,
- *     policy: array{policy: string, updatedAt: string|null},
+ *     policy: array{policy: string, updatedAt: string|null}|null,
  *     nextId: int,
  * }
  */
@@ -55,7 +55,7 @@ class FakeHeadscaleFixtures
      *
      * @return State
      */
-    public static function state(): array
+    public static function state(bool $hasPolicy = true): array
     {
         $now = CarbonImmutable::now('UTC');
 
@@ -135,10 +135,10 @@ class FakeHeadscaleFixtures
                 '1' => self::apiKey('1', 'hskey-api-kp4qmXv2a1bc-***', $now->subMonths(6), $now->addMonths(6), $now->subMinutes(3)),
                 '2' => self::apiKey('2', 'hskey-api-r7TfLz9cd2ef-***', $now->subMonths(4), $now->addDays(6), $now->subDays(12)),
             ],
-            'policy' => [
+            'policy' => $hasPolicy ? [
                 'policy' => self::POLICY,
                 'updatedAt' => self::timestamp($now->subDays(9)),
-            ],
+            ] : null,
             'nextId' => 100,
         ];
     }

@@ -1,5 +1,6 @@
-import { useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import DeviceController from '@/actions/App/Http/Controllers/DeviceController';
+import PolicyController from '@/actions/App/Http/Controllers/PolicyController';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -51,7 +52,10 @@ export function TagEditor({ node, tagCatalog }: Props) {
         >
             {tagCatalog.tags.length === 0 && (
                 <p className="text-sm text-muted-foreground">
-                    {emptyCatalogMessage(tagCatalog.policyReadable)}
+                    {emptyCatalogMessage(tagCatalog.policyReadable)}{' '}
+                    <Link href={PolicyController.index()} className="underline">
+                        Open the policy
+                    </Link>
                 </p>
             )}
 
