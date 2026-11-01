@@ -2,13 +2,13 @@
 #   docker compose -f docker-compose.yml -f compose.registry.yml pull
 #   docker compose -f docker-compose.yml -f compose.registry.yml up -d
 x-registry-image: &registry-image
-  image: ${REGISTRY_IMAGE:?Set REGISTRY_IMAGE to the image in your registry}
-  pull_policy: always
+    image: ${REGISTRY_IMAGE:?Set REGISTRY_IMAGE to the image in your registry}
+    pull_policy: always
 
 services:
-  app:
-    <<: *registry-image
-  queue:
-    <<: *registry-image
-  scheduler:
-    <<: *registry-image
+    app:
+        <<: *registry-image
+    queue:
+        <<: *registry-image
+    scheduler:
+        <<: *registry-image

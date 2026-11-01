@@ -15,7 +15,8 @@ COPY --from=node:22-bookworm-slim /usr/local/lib/node_modules /usr/local/lib/nod
 RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
 WORKDIR /app
 COPY --from=vendor /app /app
-RUN npm ci --no-audit --no-fund \
+RUN mkdir -p storage/logs storage/framework/views \
+    && npm ci --no-audit --no-fund \
     && HEADSCALE_DRIVER=fake APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= npm run build
 
 # Runtime: Octane on FrankenPHP as a non-root user. No config is cached here,
@@ -30,7 +31,7 @@ WORKDIR /app
 COPY --from=vendor /app /app
 COPY --from=assets /app/public/build /app/public/build
 RUN rm -rf public/hot .env \
-    && mkdir -p data bootstrap/cache \
+    && mkdir -p data bootstrap/cache storage/logs storage/framework/views \
     && HEADSCALE_DRIVER=fake php artisan package:discover \
     && chown -R app:app data storage bootstrap/cache /data/caddy /config/caddy \
     && chmod +x docker/entrypoint.sh
