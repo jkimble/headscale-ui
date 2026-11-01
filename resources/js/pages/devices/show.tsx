@@ -21,6 +21,7 @@ import { KeyField } from '@/components/devices/key-field';
 import { RenameDevice } from '@/components/devices/rename-device';
 import { RouteApproval } from '@/components/devices/route-approval';
 import { TagEditor } from '@/components/devices/tag-editor';
+import { PreAuthKeyValue } from '@/components/pre-auth-keys/pre-auth-key-value';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { deviceName, dnsName } from '@/lib/devices';
 
@@ -54,7 +55,7 @@ function PreAuthKeyDetails({
     return (
         <dl className="grid gap-3 sm:grid-cols-2">
             <Field label="Key">
-                <KeyField value={preAuthKey.key} />
+                <PreAuthKeyValue preAuthKey={preAuthKey} />
             </Field>
             <Field label="Owner">{preAuthKey.user?.name ?? 'None'}</Field>
             <Field label="Reusable">{preAuthKey.reusable ? 'Yes' : 'No'}</Field>
