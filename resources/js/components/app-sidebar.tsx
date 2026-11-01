@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
-import { LayoutGrid, MonitorSmartphone } from 'lucide-react';
+import { LayoutGrid, MonitorSmartphone, Route } from 'lucide-react';
 import DeviceController from '@/actions/App/Http/Controllers/DeviceController';
+import RouteController from '@/actions/App/Http/Controllers/RouteController';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -26,6 +27,11 @@ const mainNavItems: NavItem[] = [
         title: 'Devices',
         href: DeviceController.index(),
         icon: MonitorSmartphone,
+    },
+    {
+        title: 'Routes',
+        href: RouteController.index(),
+        icon: Route,
     },
 ];
 
