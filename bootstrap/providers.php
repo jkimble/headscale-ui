@@ -1,8 +1,13 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use App\Providers\FortifyServiceProvider;
+use App\Providers\HeadscaleServiceProvider;
+use App\Providers\TypeScriptTransformerServiceProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
-    App\Providers\FortifyServiceProvider::class,
-    App\Providers\HeadscaleServiceProvider::class,
-    App\Providers\TypeScriptTransformerServiceProvider::class,
+    AppServiceProvider::class,
+    FortifyServiceProvider::class,
+    HeadscaleServiceProvider::class,
+    TypeScriptTransformerServiceProvider::class,
 ];

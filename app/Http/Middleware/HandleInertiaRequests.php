@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Headscale\HeadscaleStatusChecker;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -42,6 +44,27 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            ...($request->user() ? $this->headscaleProps() : []),
+        ];
+    }
+
+    /**
+     * Define the headscale props for signed-in pages. The API key must never be
+     * added here: everything shared is sent to the browser.
+     *
+     * @return array<string, mixed>
+     */
+    private function headscaleProps(): array
+    {
+        return [
+            'headscale' => [
+                'usesFakeData' => config('headscale.driver') === 'fake',
+                'pollMs' => config('headscale.poll_ms'),
+            ],
+            'headscaleStatus' => Inertia::defer(
+                fn () => app(HeadscaleStatusChecker::class)->check(),
+                group: 'headscale',
+            ),
         ];
     }
 }

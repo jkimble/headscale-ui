@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Services\Headscale\HeadscaleClient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Support\Header;
 use Tests\TestCase;
 
 /*
@@ -43,6 +46,31 @@ expect()->extend('toBeOne', function () {
 | global functions to help you to reduce the number of lines of code in your test files.
 |
 */
+
+/**
+ * Point the app at the http driver, whose requests each test then fakes.
+ */
+function useHeadscaleHttpDriver(): void
+{
+    config(['headscale.driver' => 'http']);
+
+    app()->forgetInstance(HeadscaleClient::class);
+}
+
+/**
+ * Build the headers of a partial reload, as sent for deferred props and polling.
+ *
+ * @return array<string, string>
+ */
+function partialReloadHeaders(string $component, string $only): array
+{
+    return [
+        Header::INERTIA => 'true',
+        Header::VERSION => (string) (new HandleInertiaRequests)->version(request()),
+        Header::PARTIAL_COMPONENT => $component,
+        Header::PARTIAL_ONLY => $only,
+    ];
+}
 
 /**
  * Build a v1Node payload shaped like a real headscale response.
