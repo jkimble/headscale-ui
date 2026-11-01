@@ -28,6 +28,12 @@ failureMessage: string | null,
 export type CreatedApiKeyData = {
 apiKey: string,
 };
+export type EnrollmentData = {
+key: string,
+loginServer: string,
+command: string,
+qrCodeSvg: string,
+};
 export type ExitNodeData = {
 nodeId: string,
 nodeName: string,
@@ -74,6 +80,8 @@ policy: string,
 updatedAt: string | null,
 };
 export type PreAuthKeyData = {
+expiryStatus: App.Enums.NodeExpiryStatus,
+isMasked: boolean,
 id: string,
 key: string,
 user: App.Data.Headscale.UserData | null,
@@ -111,6 +119,11 @@ providerId: string,
 profilePicUrl: string,
 createdAt: string | null,
 };
+export type UserSummaryData = {
+user: App.Data.Headscale.UserData,
+deviceCount: number,
+preAuthKeyCount: number,
+};
 }
 }
 namespace Enums {
@@ -118,6 +131,7 @@ export type BulkNodeAction = 'add-tag' | 'remove-tag' | 'expire' | 'delete' | 'a
 export type BulkOperationStatus = 'queued' | 'finished' | 'failed';
 export type GrpcStatus = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16;
 export type HeadscaleHealthState = 'healthy' | 'degraded' | 'unreachable';
+export type KeyExpiryPreset = '1h' | '1d' | '7d' | '30d' | '90d' | 'custom' | 'never';
 export type NodeExpiryAction = 'log-out-now' | 'set-date' | 'disable';
 export type NodeExpiryStatus = 'never' | 'active' | 'expiring-soon' | 'expired';
 export type RegisterMethod = 'REGISTER_METHOD_UNSPECIFIED' | 'REGISTER_METHOD_AUTH_KEY' | 'REGISTER_METHOD_CLI' | 'REGISTER_METHOD_OIDC';

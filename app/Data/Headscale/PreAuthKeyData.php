@@ -3,11 +3,23 @@
 namespace App\Data\Headscale;
 
 use App\Data\Casts\HeadscaleTimestamp;
+use App\Enums\NodeExpiryStatus;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Data;
 
 class PreAuthKeyData extends Data
 {
+    #[Computed]
+    public NodeExpiryStatus $expiryStatus;
+
+    /**
+     * Headscale returns the full secret only when a key is created. Keys in a
+     * list are masked, except legacy keys, which it stored in plain text.
+     */
+    #[Computed]
+    public bool $isMasked;
+
     /**
      * @param  list<string>  $aclTags
      */
@@ -23,5 +35,8 @@ class PreAuthKeyData extends Data
         #[WithCast(HeadscaleTimestamp::class)]
         public ?string $createdAt = null,
         public array $aclTags = [],
-    ) {}
+    ) {
+        $this->expiryStatus = NodeExpiryStatus::fromExpiry($expiration);
+        $this->isMasked = str_ends_with($key, '***');
+    }
 }

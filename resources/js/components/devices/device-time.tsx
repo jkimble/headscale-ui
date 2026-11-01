@@ -34,17 +34,27 @@ const expiryClasses: Record<App.Enums.NodeExpiryStatus, string> = {
     expired: 'text-red-600 dark:text-red-400',
 };
 
-export function DeviceExpiry({ node }: { node: App.Data.Headscale.NodeData }) {
-    if (!node.expiry) {
+export function ExpiryTime({
+    expiry,
+    status,
+}: {
+    expiry: string | null;
+    status: App.Enums.NodeExpiryStatus;
+}) {
+    if (!expiry) {
         return <span className="text-muted-foreground">Never</span>;
     }
 
     return (
         <RelativeTime
-            timestamp={node.expiry}
-            className={cn(expiryClasses[node.expiryStatus])}
+            timestamp={expiry}
+            className={cn(expiryClasses[status])}
         />
     );
+}
+
+export function DeviceExpiry({ node }: { node: App.Data.Headscale.NodeData }) {
+    return <ExpiryTime expiry={node.expiry} status={node.expiryStatus} />;
 }
 
 /**

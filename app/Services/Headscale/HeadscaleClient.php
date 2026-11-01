@@ -86,10 +86,15 @@ interface HeadscaleClient
     public function listPreAuthKeys(): array;
 
     /**
+     * Always pass an expiration: headscale stores a missing one as Go's zero
+     * time, which makes the key already expired. With no user, the key needs
+     * ACL tags and the devices it registers belong to those tags. The returned
+     * key holds the full secret, which is unavailable from then on.
+     *
      * @param  list<string>  $aclTags
      */
     public function createPreAuthKey(
-        string $userId,
+        ?string $userId,
         bool $reusable = false,
         bool $ephemeral = false,
         ?CarbonInterface $expiration = null,

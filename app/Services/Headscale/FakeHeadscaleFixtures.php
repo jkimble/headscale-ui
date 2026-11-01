@@ -212,7 +212,7 @@ class FakeHeadscaleFixtures
      */
     public static function preAuthKey(
         string $id,
-        string $userId,
+        ?string $userId,
         CarbonImmutable $createdAt,
         ?CarbonImmutable $expiration,
         array $overrides = [],

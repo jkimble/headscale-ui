@@ -3,7 +3,9 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeviceBulkController;
 use App\Http\Controllers\DeviceController;
+use App\Http\Controllers\PreAuthKeyController;
 use App\Http\Controllers\RouteController;
+use App\Http\Controllers\UserController;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
 
@@ -11,6 +13,24 @@ Route::redirect('/', '/dashboard')->name('home');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+    Route::get('users', [UserController::class, 'index'])->name('users.index');
+    Route::post('users', [UserController::class, 'store'])->name('users.store');
+    Route::get('users/{user}', [UserController::class, 'show'])->whereNumber('user')->name('users.show');
+    Route::post('users/{user}/rename', [UserController::class, 'rename'])->whereNumber('user')->name('users.rename');
+    Route::delete('users/{user}', [UserController::class, 'destroy'])
+        ->whereNumber('user')
+        ->middleware(RequirePassword::class)
+        ->name('users.destroy');
+
+    Route::get('pre-auth-keys', [PreAuthKeyController::class, 'index'])->name('pre-auth-keys.index');
+    Route::post('pre-auth-keys', [PreAuthKeyController::class, 'store'])->name('pre-auth-keys.store');
+    Route::post('pre-auth-keys/{preAuthKey}/expire', [PreAuthKeyController::class, 'expire'])
+        ->whereNumber('preAuthKey')
+        ->name('pre-auth-keys.expire');
+    Route::delete('pre-auth-keys/{preAuthKey}', [PreAuthKeyController::class, 'destroy'])
+        ->whereNumber('preAuthKey')
+        ->name('pre-auth-keys.destroy');
 
     Route::get('routes', [RouteController::class, 'index'])->name('routes.index');
     Route::post('routes/approve', [RouteController::class, 'approve'])->name('routes.approve');

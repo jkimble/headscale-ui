@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\RespondsToHeadscale;
 use App\Enums\NodeExpiryAction;
-use App\Exceptions\HeadscaleException;
 use App\Http\Requests\Devices\DestroyDeviceRequest;
 use App\Http\Requests\Devices\ExpireDeviceRequest;
 use App\Http\Requests\Devices\RenameDeviceRequest;
@@ -12,7 +12,6 @@ use App\Http\Requests\Devices\UpdateDeviceTagsRequest;
 use App\Services\Headscale\BulkOperationStore;
 use App\Services\Headscale\DeclaredTags;
 use App\Services\Headscale\HeadscaleClient;
-use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -22,6 +21,8 @@ use Inertia\Response;
 
 class DeviceController extends Controller
 {
+    use RespondsToHeadscale;
+
     public function __construct(private readonly HeadscaleClient $headscale) {}
 
     /**
@@ -123,26 +124,5 @@ class DeviceController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => "{$device->givenName} deleted."]);
 
         return to_route('devices.index');
-    }
-
-    /**
-     * Show a headscale refusal beside the field it concerns.
-     *
-     * @param  Closure(): mixed  $mutation
-     */
-    private function reportingFailureOn(string $field, Closure $mutation): void
-    {
-        try {
-            $mutation();
-        } catch (HeadscaleException $exception) {
-            throw ValidationException::withMessages([$field => $exception->userMessage()]);
-        }
-    }
-
-    private function backWithSuccess(string $message): RedirectResponse
-    {
-        Inertia::flash('toast', ['type' => 'success', 'message' => $message]);
-
-        return back();
     }
 }

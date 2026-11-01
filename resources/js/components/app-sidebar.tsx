@@ -1,7 +1,15 @@
 import { Link } from '@inertiajs/react';
-import { LayoutGrid, MonitorSmartphone, Route } from 'lucide-react';
+import {
+    KeyRound,
+    LayoutGrid,
+    MonitorSmartphone,
+    Route,
+    Users,
+} from 'lucide-react';
 import DeviceController from '@/actions/App/Http/Controllers/DeviceController';
+import PreAuthKeyController from '@/actions/App/Http/Controllers/PreAuthKeyController';
 import RouteController from '@/actions/App/Http/Controllers/RouteController';
+import UserController from '@/actions/App/Http/Controllers/UserController';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -32,6 +40,16 @@ const mainNavItems: NavItem[] = [
         title: 'Routes',
         href: RouteController.index(),
         icon: Route,
+    },
+    {
+        title: 'Users',
+        href: UserController.index(),
+        icon: Users,
+    },
+    {
+        title: 'Pre-auth keys',
+        href: PreAuthKeyController.index(),
+        icon: KeyRound,
     },
 ];
 

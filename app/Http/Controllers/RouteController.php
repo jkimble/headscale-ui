@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\RespondsToHeadscale;
 use App\Enums\BulkNodeAction;
 use App\Http\Requests\Routes\BulkApproveRoutesRequest;
 use App\Http\Requests\Routes\RouteChangeRequest;
@@ -17,6 +18,8 @@ use Inertia\Response;
 
 class RouteController extends Controller
 {
+    use RespondsToHeadscale;
+
     public function __construct(private readonly RouteApprovals $approvals) {}
 
     /**
@@ -79,12 +82,5 @@ class RouteController extends Controller
         $this->approvals->setExitNode($node, $enabled);
 
         return $this->backWithSuccess($enabled ? 'Exit node turned on.' : 'Exit node turned off.');
-    }
-
-    private function backWithSuccess(string $message): RedirectResponse
-    {
-        Inertia::flash('toast', ['type' => 'success', 'message' => $message]);
-
-        return back();
     }
 }
