@@ -1,0 +1,548 @@
+<?php
+
+namespace App\Services\Headscale;
+
+use App\Data\Headscale\ApiKeyData;
+use App\Data\Headscale\BackfillResultData;
+use App\Data\Headscale\CreatedApiKeyData;
+use App\Data\Headscale\HealthData;
+use App\Data\Headscale\NodeData;
+use App\Data\Headscale\PolicyData;
+use App\Data\Headscale\PreAuthKeyData;
+use App\Data\Headscale\UserData;
+use App\Enums\GrpcStatus;
+use App\Enums\RegisterMethod;
+use App\Exceptions\HeadscaleException;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
+
+/**
+ * An in-process headscale server for developing and demoing with no real one.
+ *
+ * Records keep the API's raw shape so they hydrate exactly like real responses.
+ * The state lives in the cache so that changes survive between PHP requests.
+ *
+ * @phpstan-import-type Record from FakeHeadscaleFixtures
+ * @phpstan-import-type State from FakeHeadscaleFixtures
+ */
+class FakeHeadscaleClient implements HeadscaleClient
+{
+    use HydratesHeadscaleData;
+
+    private const string STATE_CACHE_KEY = 'headscale.fake.state';
+
+    public function listNodes(?string $userName = null): array
+    {
+        $state = $this->state();
+
+        $nodes = collect($state['nodes'])
+            ->filter(fn (array $node): bool => $userName === null || $state['users'][$node['userId']]['name'] === $userName)
+            ->map(fn (array $node): array => $this->hydrateNode($node, $state))
+            ->all();
+
+        return $this->hydrateList(NodeData::class, $nodes);
+    }
+
+    public function getNode(string $nodeId): NodeData
+    {
+        $state = $this->state();
+
+        return NodeData::from($this->hydrateNode($this->findNode($nodeId, $state), $state));
+    }
+
+    public function deleteNode(string $nodeId): void
+    {
+        $state = $this->state();
+
+        $this->findNode($nodeId, $state);
+
+        unset($state['nodes'][$nodeId]);
+
+        $this->save($state);
+    }
+
+    public function renameNode(string $nodeId, string $newName): NodeData
+    {
+        return $this->updateNode($nodeId, fn (array $node): array => [...$node, 'givenName' => $newName]);
+    }
+
+    public function setTags(string $nodeId, array $tags): NodeData
+    {
+        $permittedTags = $this->tagsDeclaredIn($this->state()['policy']['policy']);
+
+        foreach ($tags as $tag) {
+            if (! str_starts_with($tag, 'tag:') || ! in_array($tag, $permittedTags, true)) {
+                throw new HeadscaleException("requested tag {$tag} is invalid or not permitted", GrpcStatus::InvalidArgument);
+            }
+        }
+
+        return $this->updateNode($nodeId, fn (array $node): array => [...$node, 'tags' => $tags]);
+    }
+
+    public function setApprovedRoutes(string $nodeId, array $routes): NodeData
+    {
+        foreach ($routes as $route) {
+            if (! $this->isCidr($route)) {
+                throw new HeadscaleException("parsing route: {$route} is not a valid prefix", GrpcStatus::InvalidArgument);
+            }
+        }
+
+        return $this->updateNode($nodeId, fn (array $node): array => [
+            ...$node,
+            'approvedRoutes' => $routes,
+            'subnetRoutes' => array_values(array_intersect($routes, $node['availableRoutes'])),
+        ]);
+    }
+
+    public function expireNode(string $nodeId, ?CarbonInterface $expiry = null, bool $disableExpiry = false): NodeData
+    {
+        $newExpiry = match (true) {
+            $disableExpiry => null,
+            $expiry !== null => CarbonImmutable::instance($expiry),
+            default => CarbonImmutable::now(),
+        };
+
+        return $this->updateNode($nodeId, fn (array $node): array => [
+            ...$node,
+            'expiry' => FakeHeadscaleFixtures::timestamp($newExpiry),
+        ]);
+    }
+
+    public function registerNode(string $userName, string $nodeKey): NodeData
+    {
+        return $this->addNode($userName, 'node-'.Str::lower(Str::random(6)), [], RegisterMethod::Cli);
+    }
+
+    public function backfillNodeIps(bool $confirmed = false): BackfillResultData
+    {
+        $state = $this->state();
+
+        $changes = [];
+
+        foreach ($state['nodes'] as $id => $node) {
+            if (count($node['ipAddresses']) === 2) {
+                continue;
+            }
+
+            $address = "fd7a:115c:a1e0::{$id}";
+            $changes[] = "{$node['givenName']}: assigned {$address}";
+
+            $state['nodes'][$id]['ipAddresses'][] = $address;
+        }
+
+        if ($confirmed) {
+            $this->save($state);
+        }
+
+        return new BackfillResultData($changes);
+    }
+
+    public function debugCreateNode(string $userName, string $nodeKey, string $name, array $routes = []): NodeData
+    {
+        return $this->addNode($userName, $name, $routes, RegisterMethod::Cli);
+    }
+
+    public function listUsers(?string $id = null, ?string $name = null, ?string $email = null): array
+    {
+        $users = collect($this->state()['users'])
+            ->filter(fn (array $user): bool => ($id === null || $user['id'] === $id)
+                && ($name === null || $user['name'] === $name)
+                && ($email === null || $user['email'] === $email))
+            ->all();
+
+        return $this->hydrateList(UserData::class, $users);
+    }
+
+    public function createUser(string $name, string $displayName = '', string $email = '', string $pictureUrl = ''): UserData
+    {
+        $state = $this->state();
+
+        $this->assertUserNameIsFree($name, $state);
+
+        $id = $this->nextId($state);
+
+        $state['users'][$id] = FakeHeadscaleFixtures::user($id, $name, $displayName, $email, CarbonImmutable::now(), $pictureUrl);
+
+        $this->save($state);
+
+        return UserData::from($state['users'][$id]);
+    }
+
+    public function renameUser(string $userId, string $newName): UserData
+    {
+        $state = $this->state();
+
+        $this->findUser($userId, $state);
+        $this->assertUserNameIsFree($newName, $state);
+
+        $state['users'][$userId]['name'] = $newName;
+
+        $this->save($state);
+
+        return UserData::from($state['users'][$userId]);
+    }
+
+    public function deleteUser(string $userId): void
+    {
+        $state = $this->state();
+
+        $this->findUser($userId, $state);
+
+        if (collect($state['nodes'])->contains('userId', $userId)) {
+            throw new HeadscaleException('user not empty: node(s) found', GrpcStatus::Unknown);
+        }
+
+        unset($state['users'][$userId]);
+
+        $state['preAuthKeys'] = array_filter($state['preAuthKeys'], fn (array $key): bool => $key['userId'] !== $userId);
+
+        $this->save($state);
+    }
+
+    public function listPreAuthKeys(): array
+    {
+        $state = $this->state();
+
+        return $this->hydrateList(PreAuthKeyData::class, array_map(
+            fn (array $key): array => $this->hydratePreAuthKey($key, $state),
+            $state['preAuthKeys'],
+        ));
+    }
+
+    public function createPreAuthKey(
+        string $userId,
+        bool $reusable = false,
+        bool $ephemeral = false,
+        ?CarbonInterface $expiration = null,
+        array $aclTags = [],
+    ): PreAuthKeyData {
+        $state = $this->state();
+
+        $this->findUser($userId, $state);
+
+        $id = $this->nextId($state);
+
+        $state['preAuthKeys'][$id] = FakeHeadscaleFixtures::preAuthKey(
+            $id,
+            $userId,
+            CarbonImmutable::now(),
+            $expiration === null ? null : CarbonImmutable::instance($expiration),
+            ['reusable' => $reusable, 'ephemeral' => $ephemeral, 'aclTags' => $aclTags],
+        );
+
+        $this->save($state);
+
+        return PreAuthKeyData::from([
+            ...$this->hydratePreAuthKey($state['preAuthKeys'][$id], $state),
+            'key' => FakeHeadscaleFixtures::secret('auth'),
+        ]);
+    }
+
+    public function expirePreAuthKey(string $id): void
+    {
+        $state = $this->state();
+
+        $this->findRecord($state['preAuthKeys'], $id, 'pre-auth key');
+
+        $state['preAuthKeys'][$id]['expiration'] = FakeHeadscaleFixtures::timestamp(CarbonImmutable::now());
+
+        $this->save($state);
+    }
+
+    public function deletePreAuthKey(string $id): void
+    {
+        $state = $this->state();
+
+        $this->findRecord($state['preAuthKeys'], $id, 'pre-auth key');
+
+        unset($state['preAuthKeys'][$id]);
+
+        $this->save($state);
+    }
+
+    public function listApiKeys(): array
+    {
+        return $this->hydrateList(ApiKeyData::class, $this->state()['apiKeys']);
+    }
+
+    public function createApiKey(?CarbonInterface $expiration = null): CreatedApiKeyData
+    {
+        $state = $this->state();
+
+        $id = $this->nextId($state);
+        $secret = FakeHeadscaleFixtures::secret('api');
+
+        $state['apiKeys'][$id] = FakeHeadscaleFixtures::apiKey(
+            $id,
+            Str::of($secret)->after('hskey-api-')->before('-')->toString(),
+            CarbonImmutable::now(),
+            $expiration === null ? null : CarbonImmutable::instance($expiration),
+        );
+
+        $this->save($state);
+
+        return new CreatedApiKeyData($secret);
+    }
+
+    public function expireApiKey(?string $prefix = null, ?string $id = null): void
+    {
+        $state = $this->state();
+
+        $key = $this->findApiKey($prefix, $id, $state);
+
+        $state['apiKeys'][$key['id']]['expiration'] = FakeHeadscaleFixtures::timestamp(CarbonImmutable::now());
+
+        $this->save($state);
+    }
+
+    public function deleteApiKey(string $prefix, ?string $id = null): void
+    {
+        $state = $this->state();
+
+        $key = $this->findApiKey($prefix, $id, $state);
+
+        unset($state['apiKeys'][$key['id']]);
+
+        $this->save($state);
+    }
+
+    public function getPolicy(): PolicyData
+    {
+        return PolicyData::from($this->state()['policy']);
+    }
+
+    public function setPolicy(string $policy): PolicyData
+    {
+        $this->checkPolicy($policy);
+
+        $state = $this->state();
+
+        $state['policy'] = [
+            'policy' => $policy,
+            'updatedAt' => FakeHeadscaleFixtures::timestamp(CarbonImmutable::now()),
+        ];
+
+        $this->save($state);
+
+        return PolicyData::from($state['policy']);
+    }
+
+    public function checkPolicy(string $policy): void
+    {
+        if (! json_validate($this->stripHuJson($policy))) {
+            throw new HeadscaleException('parsing HuJSON: '.json_last_error_msg(), GrpcStatus::InvalidArgument);
+        }
+    }
+
+    public function authRegister(string $userName, string $authId): ?NodeData
+    {
+        $this->assertAuthIdIsPresent($authId);
+
+        return $this->addNode($userName, 'node-'.Str::lower(Str::random(6)), [], RegisterMethod::Cli);
+    }
+
+    public function authApprove(string $authId): void
+    {
+        $this->assertAuthIdIsPresent($authId);
+    }
+
+    public function authReject(string $authId): void
+    {
+        $this->assertAuthIdIsPresent($authId);
+    }
+
+    public function health(): HealthData
+    {
+        return new HealthData(databaseConnectivity: true);
+    }
+
+    /**
+     * @return State
+     */
+    private function state(): array
+    {
+        return Cache::rememberForever(self::STATE_CACHE_KEY, FakeHeadscaleFixtures::state(...));
+    }
+
+    /**
+     * @param  State  $state
+     */
+    private function save(array $state): void
+    {
+        Cache::forever(self::STATE_CACHE_KEY, $state);
+    }
+
+    /**
+     * @param  State  $state
+     *
+     * @param-out State  $state
+     */
+    private function nextId(array &$state): string
+    {
+        return (string) $state['nextId']++;
+    }
+
+    /**
+     * @param  callable(Record): Record  $change
+     */
+    private function updateNode(string $nodeId, callable $change): NodeData
+    {
+        $state = $this->state();
+
+        $state['nodes'][$nodeId] = $change($this->findNode($nodeId, $state));
+
+        $this->save($state);
+
+        return NodeData::from($this->hydrateNode($state['nodes'][$nodeId], $state));
+    }
+
+    /**
+     * @param  list<string>  $routes
+     */
+    private function addNode(string $userName, string $name, array $routes, RegisterMethod $registerMethod): NodeData
+    {
+        $state = $this->state();
+
+        $user = collect($state['users'])->firstWhere('name', $userName)
+            ?? throw new HeadscaleException('user not found', GrpcStatus::NotFound);
+
+        $id = $this->nextId($state);
+
+        $state['nodes'][$id] = FakeHeadscaleFixtures::node($id, $name, $user['id'], CarbonImmutable::now(), [
+            'availableRoutes' => $routes,
+            'registerMethod' => $registerMethod,
+        ]);
+
+        $this->save($state);
+
+        return NodeData::from($this->hydrateNode($state['nodes'][$id], $state));
+    }
+
+    /**
+     * Join a stored node to its owner and pre-auth key, as the API does.
+     *
+     * @param  Record  $node
+     * @param  State  $state
+     * @return Record
+     */
+    private function hydrateNode(array $node, array $state): array
+    {
+        $preAuthKey = $state['preAuthKeys'][$node['preAuthKeyId']] ?? null;
+
+        return [
+            ...Arr::except($node, ['userId', 'preAuthKeyId']),
+            'user' => $state['users'][$node['userId']],
+            'preAuthKey' => $preAuthKey === null ? null : $this->hydratePreAuthKey($preAuthKey, $state),
+        ];
+    }
+
+    /**
+     * @param  Record  $key
+     * @param  State  $state
+     * @return Record
+     */
+    private function hydratePreAuthKey(array $key, array $state): array
+    {
+        return [
+            ...Arr::except($key, ['userId']),
+            'user' => $state['users'][$key['userId']] ?? null,
+        ];
+    }
+
+    /**
+     * @param  State  $state
+     * @return Record
+     */
+    private function findNode(string $nodeId, array $state): array
+    {
+        return $this->findRecord($state['nodes'], $nodeId, 'node');
+    }
+
+    /**
+     * @param  State  $state
+     * @return Record
+     */
+    private function findUser(string $userId, array $state): array
+    {
+        return $this->findRecord($state['users'], $userId, 'user');
+    }
+
+    /**
+     * @param  array<array-key, Record>  $records
+     * @return Record
+     */
+    private function findRecord(array $records, string $id, string $label): array
+    {
+        return $records[$id] ?? throw new HeadscaleException("{$label} not found", GrpcStatus::NotFound);
+    }
+
+    /**
+     * @param  State  $state
+     * @return Record
+     */
+    private function findApiKey(?string $prefix, ?string $id, array $state): array
+    {
+        $key = collect($state['apiKeys'])->first(
+            fn (array $key): bool => ($id !== null && $key['id'] === $id) || ($prefix !== null && $key['prefix'] === $prefix),
+        );
+
+        return $key ?? throw new HeadscaleException('API key not found', GrpcStatus::NotFound);
+    }
+
+    /**
+     * @param  State  $state
+     */
+    private function assertUserNameIsFree(string $name, array $state): void
+    {
+        if (collect($state['users'])->contains('name', $name)) {
+            throw new HeadscaleException('user already exists', GrpcStatus::AlreadyExists);
+        }
+    }
+
+    private function assertAuthIdIsPresent(string $authId): void
+    {
+        if ($authId === '') {
+            throw new HeadscaleException('auth ID is required', GrpcStatus::InvalidArgument);
+        }
+    }
+
+    private function isCidr(string $route): bool
+    {
+        [$address, $prefix] = array_pad(explode('/', $route, 2), 2, null);
+
+        if ($prefix === null || ! ctype_digit($prefix) || filter_var($address, FILTER_VALIDATE_IP) === false) {
+            return false;
+        }
+
+        return (int) $prefix <= (str_contains($address, ':') ? 128 : 32);
+    }
+
+    /**
+     * List the tags declared in a policy's tagOwners block.
+     *
+     * @return list<string>
+     */
+    private function tagsDeclaredIn(string $policy): array
+    {
+        if (preg_match('/"tagOwners"\s*:\s*\{(.*?)\}/s', $policy, $block) !== 1) {
+            return [];
+        }
+
+        preg_match_all('/"(tag:[^"]+)"\s*:/', $block[1], $tags);
+
+        return $tags[1];
+    }
+
+    /**
+     * Reduce HuJSON to JSON by removing line comments and trailing commas.
+     */
+    private function stripHuJson(string $policy): string
+    {
+        $withoutComments = (string) preg_replace('/^\s*\/\/.*$/m', '', $policy);
+
+        return (string) preg_replace('/,(\s*[}\]])/', '$1', $withoutComments);
+    }
+}

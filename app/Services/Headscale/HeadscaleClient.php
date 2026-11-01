@@ -1,0 +1,133 @@
+<?php
+
+namespace App\Services\Headscale;
+
+use App\Data\Headscale\ApiKeyData;
+use App\Data\Headscale\BackfillResultData;
+use App\Data\Headscale\CreatedApiKeyData;
+use App\Data\Headscale\HealthData;
+use App\Data\Headscale\NodeData;
+use App\Data\Headscale\PolicyData;
+use App\Data\Headscale\PreAuthKeyData;
+use App\Data\Headscale\UserData;
+use Carbon\CarbonInterface;
+
+/**
+ * Every operation in the headscale v1 API.
+ *
+ * IDs are uint64 values that headscale sends as strings, so they stay strings
+ * here. Parameters named $userName take a headscale user name and $userId takes
+ * a numeric ID, because the API is inconsistent about which one each call wants.
+ *
+ * All methods throw HeadscaleException on failure.
+ */
+interface HeadscaleClient
+{
+    /**
+     * @return list<NodeData>
+     */
+    public function listNodes(?string $userName = null): array;
+
+    public function getNode(string $nodeId): NodeData;
+
+    public function deleteNode(string $nodeId): void;
+
+    public function renameNode(string $nodeId, string $newName): NodeData;
+
+    /**
+     * Replace the node's tags. This is not a patch: send the complete list.
+     *
+     * @param  list<string>  $tags
+     */
+    public function setTags(string $nodeId, array $tags): NodeData;
+
+    /**
+     * Replace the node's approved routes. This is not a patch: send the complete list.
+     *
+     * @param  list<string>  $routes
+     */
+    public function setApprovedRoutes(string $nodeId, array $routes): NodeData;
+
+    /**
+     * With no arguments the node is logged out now. Pass $expiry to set a date,
+     * or $disableExpiry to make the node never expire.
+     */
+    public function expireNode(string $nodeId, ?CarbonInterface $expiry = null, bool $disableExpiry = false): NodeData;
+
+    public function registerNode(string $userName, string $nodeKey): NodeData;
+
+    /**
+     * Without $confirmed this is a dry run that only reports the changes.
+     */
+    public function backfillNodeIps(bool $confirmed = false): BackfillResultData;
+
+    /**
+     * @param  list<string>  $routes
+     */
+    public function debugCreateNode(string $userName, string $nodeKey, string $name, array $routes = []): NodeData;
+
+    /**
+     * @return list<UserData>
+     */
+    public function listUsers(?string $id = null, ?string $name = null, ?string $email = null): array;
+
+    public function createUser(string $name, string $displayName = '', string $email = '', string $pictureUrl = ''): UserData;
+
+    public function renameUser(string $userId, string $newName): UserData;
+
+    public function deleteUser(string $userId): void;
+
+    /**
+     * @return list<PreAuthKeyData>
+     */
+    public function listPreAuthKeys(): array;
+
+    /**
+     * @param  list<string>  $aclTags
+     */
+    public function createPreAuthKey(
+        string $userId,
+        bool $reusable = false,
+        bool $ephemeral = false,
+        ?CarbonInterface $expiration = null,
+        array $aclTags = [],
+    ): PreAuthKeyData;
+
+    public function expirePreAuthKey(string $id): void;
+
+    public function deletePreAuthKey(string $id): void;
+
+    /**
+     * @return list<ApiKeyData>
+     */
+    public function listApiKeys(): array;
+
+    /**
+     * The returned secret is only ever available from this one response.
+     */
+    public function createApiKey(?CarbonInterface $expiration = null): CreatedApiKeyData;
+
+    public function expireApiKey(?string $prefix = null, ?string $id = null): void;
+
+    public function deleteApiKey(string $prefix, ?string $id = null): void;
+
+    public function getPolicy(): PolicyData;
+
+    /**
+     * Only works when headscale runs with policy.mode set to database.
+     */
+    public function setPolicy(string $policy): PolicyData;
+
+    /**
+     * Validates syntax only. It says nothing about what the policy allows.
+     */
+    public function checkPolicy(string $policy): void;
+
+    public function authRegister(string $userName, string $authId): ?NodeData;
+
+    public function authApprove(string $authId): void;
+
+    public function authReject(string $authId): void;
+
+    public function health(): HealthData;
+}

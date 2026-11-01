@@ -44,7 +44,54 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Build a v1Node payload shaped like a real headscale response.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function nodePayload(array $overrides = []): array
 {
-    // ..
+    return [
+        'id' => '7',
+        'machineKey' => 'mkey:abc',
+        'nodeKey' => 'nodekey:abc',
+        'discoKey' => 'discokey:abc',
+        'ipAddresses' => ['100.64.0.7', 'fd7a:115c:a1e0::7'],
+        'name' => 'nas',
+        'givenName' => 'nas',
+        'user' => userPayload(),
+        'lastSeen' => '2026-10-30T09:33:17.123456789Z',
+        'expiry' => null,
+        'createdAt' => '2026-01-02T03:04:05Z',
+        'preAuthKey' => null,
+        'registerMethod' => 'REGISTER_METHOD_AUTH_KEY',
+        'online' => true,
+        'approvedRoutes' => [],
+        'availableRoutes' => [],
+        'subnetRoutes' => [],
+        'tags' => [],
+        ...$overrides,
+    ];
+}
+
+/**
+ * Build a v1User payload shaped like a real headscale response.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function userPayload(array $overrides = []): array
+{
+    return [
+        'id' => '3',
+        'name' => 'alice',
+        'displayName' => 'Alice',
+        'email' => 'alice@example.com',
+        'createdAt' => '2026-01-01T00:00:00Z',
+        'provider' => '',
+        'providerId' => '',
+        'profilePicUrl' => '',
+        ...$overrides,
+    ];
 }
