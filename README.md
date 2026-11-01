@@ -61,21 +61,21 @@ The policy editor can only save when headscale keeps its policy in the database.
 
 ```yaml
 policy:
-  mode: database
+    mode: database
 ```
 
 Then restart headscale. The Policy page explains what to do if no policy is set. See the [headscale policy docs](https://headscale.net/stable/ref/policy/) for the policy format.
 
 ## Optional settings
 
-| Setting | What it does |
-| --- | --- |
-| `HEADSCALE_INSECURE_TLS` | Set to `true` to accept a self-signed certificate. |
-| `HEADSCALE_POLL_MS` | How often pages refresh, in milliseconds. The default is 8000. |
-| `HEADSCALE_DIGEST_TO` | Email address for the daily digest of expiring devices and keys. |
-| `HEADSCALE_DIGEST_DAYS` | How many days ahead the digest looks. The default is 7. |
-| `HOMEPAGE_API_TOKEN` | Turns on `GET /api/summary`, which uses this as a bearer token. |
-| `HEADSCALE_FAKE_POLICY` | Sets which policy state the fake driver shows: `database`, `unset`, `file` or `no-file`. |
+| Setting                  | What it does                                                                             |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| `HEADSCALE_INSECURE_TLS` | Set to `true` to accept a self-signed certificate.                                       |
+| `HEADSCALE_POLL_MS`      | How often pages refresh, in milliseconds. The default is 8000.                           |
+| `HEADSCALE_DIGEST_TO`    | Email address for the daily digest of expiring devices and keys.                         |
+| `HEADSCALE_DIGEST_DAYS`  | How many days ahead the digest looks. The default is 7.                                  |
+| `HOMEPAGE_API_TOKEN`     | Turns on `GET /api/summary`, which uses this as a bearer token.                          |
+| `HEADSCALE_FAKE_POLICY`  | Sets which policy state the fake driver shows: `database`, `unset`, `file` or `no-file`. |
 
 The digest also needs the `MAIL_*` settings, and it only runs while the scheduler does:
 
