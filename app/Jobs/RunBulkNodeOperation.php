@@ -8,6 +8,7 @@ use App\Enums\BulkNodeAction;
 use App\Exceptions\HeadscaleException;
 use App\Services\Headscale\BulkOperationStore;
 use App\Services\Headscale\HeadscaleClient;
+use App\Services\Headscale\RouteApprovals;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Attributes\Tries;
@@ -24,12 +25,14 @@ class RunBulkNodeOperation implements ShouldQueue
 
     /**
      * @param  list<string>  $nodeIds
+     * @param  array<array-key, list<string>>  $routesByNode
      */
     public function __construct(
         public string $operationId,
         public BulkNodeAction $action,
         public array $nodeIds,
         public ?string $tag = null,
+        public array $routesByNode = [],
     ) {}
 
     /**
@@ -46,6 +49,11 @@ class RunBulkNodeOperation implements ShouldQueue
             ),
             BulkNodeAction::Expire => $headscale->expireNodesInBulk($presentIds),
             BulkNodeAction::Delete => $headscale->deleteNodesInBulk($presentIds),
+            BulkNodeAction::ApproveRoutes => $headscale->setApprovedRoutesInBulk(
+                $nodes->only($presentIds)->map(
+                    fn (NodeData $node): array => RouteApprovals::mergeApproved($node, $this->routesByNode[$node->id]),
+                )->all(),
+            ),
         };
 
         $results = array_map(fn (string $id): BulkItemResultData => new BulkItemResultData(

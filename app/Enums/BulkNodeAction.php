@@ -11,6 +11,7 @@ enum BulkNodeAction: string
     case RemoveTag = 'remove-tag';
     case Expire = 'expire';
     case Delete = 'delete';
+    case ApproveRoutes = 'approve-routes';
 
     public function label(): string
     {
@@ -19,6 +20,7 @@ enum BulkNodeAction: string
             self::RemoveTag => 'Remove tag',
             self::Expire => 'Log out',
             self::Delete => 'Delete',
+            self::ApproveRoutes => 'Approve routes',
         };
     }
 }

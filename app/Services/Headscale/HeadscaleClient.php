@@ -145,6 +145,15 @@ interface HeadscaleClient
     public function setTagsInBulk(array $tagsByNodeId): array;
 
     /**
+     * Replace the approved routes of many nodes, reporting each one's outcome as
+     * setTagsInBulk() does.
+     *
+     * @param  array<array-key, list<string>>  $routesByNodeId
+     * @return array<array-key, string|null>
+     */
+    public function setApprovedRoutesInBulk(array $routesByNodeId): array;
+
+    /**
      * Log out many nodes, reporting each one's outcome as setTagsInBulk() does.
      *
      * @param  list<string>  $nodeIds

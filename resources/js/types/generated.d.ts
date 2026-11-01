@@ -28,6 +28,14 @@ failureMessage: string | null,
 export type CreatedApiKeyData = {
 apiKey: string,
 };
+export type ExitNodeData = {
+nodeId: string,
+nodeName: string,
+ownerName: string | null,
+online: boolean,
+enabled: boolean,
+routes: string[],
+};
 export type HeadscaleStatusData = {
 state: App.Enums.HeadscaleHealthState,
 message: string,
@@ -76,6 +84,19 @@ expiration: string | null,
 createdAt: string | null,
 aclTags: string[],
 };
+export type RouteEntryData = {
+nodeId: string,
+nodeName: string,
+ownerName: string | null,
+online: boolean,
+route: string,
+isAdvertised: boolean,
+};
+export type RouteOverviewData = {
+pending: App.Data.Headscale.RouteEntryData[],
+approved: App.Data.Headscale.RouteEntryData[],
+exitNodes: App.Data.Headscale.ExitNodeData[],
+};
 export type TagCatalogData = {
 policyReadable: boolean,
 tags: string[],
@@ -93,7 +114,7 @@ createdAt: string | null,
 }
 }
 namespace Enums {
-export type BulkNodeAction = 'add-tag' | 'remove-tag' | 'expire' | 'delete';
+export type BulkNodeAction = 'add-tag' | 'remove-tag' | 'expire' | 'delete' | 'approve-routes';
 export type BulkOperationStatus = 'queued' | 'finished' | 'failed';
 export type GrpcStatus = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16;
 export type HeadscaleHealthState = 'healthy' | 'degraded' | 'unreachable';

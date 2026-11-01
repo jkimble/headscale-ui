@@ -53,7 +53,10 @@ export default function DevicesIndex({
                 </div>
 
                 {bulkOperation && (
-                    <BulkOperationStatus operation={bulkOperation} />
+                    <BulkOperationStatus
+                        operation={bulkOperation}
+                        dismissUrl={DeviceController.index().url}
+                    />
                 )}
 
                 {nodes ? (

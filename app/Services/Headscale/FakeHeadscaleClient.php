@@ -379,6 +379,17 @@ class FakeHeadscaleClient implements HeadscaleClient
         return $outcomes;
     }
 
+    public function setApprovedRoutesInBulk(array $routesByNodeId): array
+    {
+        $outcomes = [];
+
+        foreach ($routesByNodeId as $nodeId => $routes) {
+            $outcomes[$nodeId] = $this->outcomeOf(fn () => $this->setApprovedRoutes((string) $nodeId, $routes));
+        }
+
+        return $outcomes;
+    }
+
     public function expireNodesInBulk(array $nodeIds): array
     {
         return collect($nodeIds)
