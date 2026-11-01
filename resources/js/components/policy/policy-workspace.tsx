@@ -35,6 +35,11 @@ const STARTER_POLICY = `{
 }
 `;
 
+const DEFAULT_POLICY = `{
+  // Headscale's default. With no acls or grants, every device can reach every other device.
+}
+`;
+
 export function PolicyWorkspace({ policy, analysis, versions }: Props) {
     const now = useNow();
     const [tab, setTab] = useState('editor');
@@ -173,6 +178,26 @@ export function PolicyWorkspace({ policy, analysis, versions }: Props) {
                                     >
                                         Review and save
                                     </Button>
+                                    <Button
+                                        variant="outline"
+                                        onClick={() =>
+                                            startFrom(
+                                                DEFAULT_POLICY,
+                                                'Back to the default policy',
+                                            )
+                                        }
+                                        disabled={
+                                            isDirty ||
+                                            policy.body === DEFAULT_POLICY
+                                        }
+                                        title={
+                                            isDirty
+                                                ? 'Save or discard your changes first'
+                                                : undefined
+                                        }
+                                    >
+                                        Set default policy
+                                    </Button>
                                     {isDirty && (
                                         <>
                                             <Button
@@ -187,6 +212,20 @@ export function PolicyWorkspace({ policy, analysis, versions }: Props) {
                                         </>
                                     )}
                                 </div>
+                            )}
+
+                            {isDirty && value === DEFAULT_POLICY && (
+                                <Alert>
+                                    <TriangleAlert />
+                                    <AlertTitle>
+                                        This hasn&apos;t been saved yet
+                                    </AlertTitle>
+                                    <AlertDescription>
+                                        Saving removes your rules, tag owners
+                                        and Tailscale SSH rules, and lets every
+                                        device reach every other device.
+                                    </AlertDescription>
+                                </Alert>
                             )}
 
                             {serverMoved && (

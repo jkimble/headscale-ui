@@ -158,6 +158,21 @@ test('a policy with neither acls nor grants allows everything', function () {
         ->and(portsBetween($analysis, '3', '4'))->toBe(['*']);
 });
 
+test('the default policy allows everything even though it holds only a comment', function () {
+    $node = NodeData::from(nodePayload(['id' => '1']));
+    $other = NodeData::from(nodePayload(['id' => '2']));
+
+    $analysis = app(PolicyAnalyzer::class)->analyze(
+        "{\n  // Headscale's default. With no acls or grants, every device can reach every other device.\n}\n",
+        [$node, $other],
+        [],
+    );
+
+    expect($analysis->matrix->allowsEverything)->toBeTrue()
+        ->and(portsBetween($analysis, '1', '2'))->toBe(['*'])
+        ->and($analysis->rules)->toBe([]);
+});
+
 test('an empty rule list allows nothing', function (string $section) {
     $analysis = analyzePolicy([$section => []]);
 
