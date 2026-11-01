@@ -291,6 +291,7 @@ export function DevicesTable({ nodes, tagCatalog }: Props) {
         data: filteredNodes,
         columns,
         getRowId: (node) => node.id,
+        sortDescFirst: false,
         state: {
             globalFilter: search,
             sorting,
