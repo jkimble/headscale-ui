@@ -1,5 +1,6 @@
-import { useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import PolicyController from '@/actions/App/Http/Controllers/PolicyController';
 import PreAuthKeyController from '@/actions/App/Http/Controllers/PreAuthKeyController';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -251,8 +252,14 @@ export function CreateKeyDialog({ users, tagCatalog, onCreated }: Props) {
                             ))
                         ) : (
                             <p className="text-sm text-muted-foreground">
-                                No tags are declared. A tag has to be in the
-                                policy&apos;s tagOwners before a key can use it.
+                                No tags are declared. A tag has to be in the{' '}
+                                <Link
+                                    href={PolicyController.index()}
+                                    className="underline"
+                                >
+                                    policy&apos;s tagOwners
+                                </Link>{' '}
+                                before a key can use it.
                             </p>
                         )}
                         <InputError message={tagError} />

@@ -1,6 +1,7 @@
-import { router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import DeviceBulkController from '@/actions/App/Http/Controllers/DeviceBulkController';
+import PolicyController from '@/actions/App/Http/Controllers/PolicyController';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -100,8 +101,14 @@ export function BulkActionsBar({ nodes, tagCatalog, onClear }: Props) {
                         ))
                     ) : (
                         <DropdownMenuLabel className="max-w-64 font-normal text-muted-foreground">
-                            No tags are declared. A tag has to be in the
-                            policy&apos;s tagOwners before devices can use it.
+                            No tags are declared. A tag has to be in the{' '}
+                            <Link
+                                href={PolicyController.index()}
+                                className="underline"
+                            >
+                                policy&apos;s tagOwners
+                            </Link>{' '}
+                            before devices can use it.
                         </DropdownMenuLabel>
                     )}
                 </DropdownMenuContent>
