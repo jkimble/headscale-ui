@@ -118,7 +118,7 @@ cp .env.example .env
 Fill in `.env`. Set `APP_URL`, `HEADSCALE_DRIVER=http`, `HEADSCALE_URL` and `HEADSCALE_API_KEY`. Generate `APP_KEY` once and never change it:
 
 ```bash
-docker run --rm -v "$PWD:/app" -w /app composer:2 sh -c "composer install -q --no-scripts --ignore-platform-reqs && php artisan key:generate --show"
+docker run --rm php:8.5-cli-alpine php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"
 ```
 
 Then start the stack and create your login:
