@@ -96,9 +96,9 @@ class HttpHeadscaleClient implements HeadscaleClient
         return NodeData::from($this->write('post', "node/{$nodeId}/expire", query: $query)->json('node'));
     }
 
-    public function registerNode(string $userName, string $nodeKey): NodeData
+    public function registerNode(string $userName, string $authId): NodeData
     {
-        return NodeData::from($this->write('post', 'node/register', query: ['user' => $userName, 'key' => $nodeKey])->json('node'));
+        return NodeData::from($this->write('post', 'node/register', query: ['user' => $userName, 'key' => $authId])->json('node'));
     }
 
     public function backfillNodeIps(bool $confirmed = false): BackfillResultData
@@ -108,11 +108,11 @@ class HttpHeadscaleClient implements HeadscaleClient
         );
     }
 
-    public function debugCreateNode(string $userName, string $nodeKey, string $name, array $routes = []): NodeData
+    public function debugCreateNode(string $userName, string $authId, string $name, array $routes = []): NodeData
     {
         return NodeData::from($this->write('post', 'debug/node', [
             'user' => $userName,
-            'key' => $nodeKey,
+            'key' => $authId,
             'name' => $name,
             'routes' => $routes,
         ])->json('node'));
@@ -197,9 +197,11 @@ class HttpHeadscaleClient implements HeadscaleClient
         $this->write('post', 'apikey/expire', array_filter(['prefix' => $prefix, 'id' => $id]));
     }
 
-    public function deleteApiKey(string $prefix, ?string $id = null): void
+    public function deleteApiKey(string $prefix): void
     {
-        $this->write('delete', 'apikey/'.rawurlencode($prefix), query: array_filter(['id' => $id]));
+        $unmaskedPrefix = (string) preg_replace('/-?\*\*\*$/', '', $prefix);
+
+        $this->write('delete', 'apikey/'.rawurlencode($unmaskedPrefix));
     }
 
     public function getPolicy(): PolicyData

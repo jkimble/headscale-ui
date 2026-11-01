@@ -54,7 +54,7 @@ class DeviceBulkController extends Controller
 
         $operation = $this->operations->create($action, count($ids));
 
-        RunBulkNodeOperation::dispatch($operation->id, $action, $ids, $tag);
+        RunBulkNodeOperation::dispatch($operation->id, $action, $ids, $tag, actor: auth()->user()?->name);
 
         return to_route('devices.index', ['bulk' => $operation->id]);
     }

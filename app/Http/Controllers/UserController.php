@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\RecordsActivity;
 use App\Concerns\RespondsToHeadscale;
+use App\Enums\ActivityAction;
 use App\Http\Requests\Users\DestroyUserRequest;
 use App\Http\Requests\Users\RenameUserRequest;
 use App\Http\Requests\Users\StoreUserRequest;
@@ -15,7 +17,7 @@ use Inertia\Response;
 
 class UserController extends Controller
 {
-    use RespondsToHeadscale;
+    use RecordsActivity, RespondsToHeadscale;
 
     public function __construct(
         private readonly HeadscaleClient $headscale,
@@ -49,11 +51,18 @@ class UserController extends Controller
      */
     public function store(StoreUserRequest $request): RedirectResponse
     {
-        $this->reportingFailureOn('name', fn () => $this->headscale->createUser(
-            $request->string('name')->toString(),
-            $request->string('displayName')->toString(),
-            $request->string('email')->toString(),
-            $request->string('pictureUrl')->toString(),
+        $name = $request->string('name')->toString();
+
+        $this->reportingFailureOn('name', fn () => $this->recording(
+            ActivityAction::UserCreated,
+            null,
+            $name,
+            fn () => $this->headscale->createUser(
+                $name,
+                $request->string('displayName')->toString(),
+                $request->string('email')->toString(),
+                $request->string('pictureUrl')->toString(),
+            ),
         ));
 
         return $this->backWithSuccess('User created.');
@@ -64,7 +73,14 @@ class UserController extends Controller
      */
     public function rename(RenameUserRequest $request, string $user): RedirectResponse
     {
-        $this->reportingFailureOn('name', fn () => $this->headscale->renameUser($user, $request->string('name')->toString()));
+        $name = $request->string('name')->toString();
+
+        $this->reportingFailureOn('name', fn () => $this->recording(
+            ActivityAction::UserRenamed,
+            $user,
+            "Renamed to {$name}",
+            fn () => $this->headscale->renameUser($user, $name),
+        ));
 
         return $this->backWithSuccess('User renamed.');
     }
@@ -80,7 +96,12 @@ class UserController extends Controller
             throw ValidationException::withMessages(['confirmation' => "Type {$target->name} to confirm."]);
         }
 
-        $this->reportingFailureOn('confirmation', fn () => $this->headscale->deleteUser($user));
+        $this->reportingFailureOn('confirmation', fn () => $this->recording(
+            ActivityAction::UserDeleted,
+            $user,
+            $target->name,
+            fn () => $this->headscale->deleteUser($user),
+        ));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "{$target->name} deleted."]);
 

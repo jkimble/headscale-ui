@@ -55,32 +55,15 @@ test('an unreachable server is reported rather than failing the page', function 
                 ->where('headscaleStatus.message', 'Headscale is unavailable right now.')));
 });
 
-test('the dashboard lists nodes from the server', function () {
-    useHeadscaleHttpDriver();
-
-    Http::fake(['headscale.test/api/v1/node' => Http::response(['nodes' => [nodePayload(['givenName' => 'nas'])]])]);
-
-    $this->actingAs(User::factory()->create())
-        ->get(route('dashboard'))
-        ->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('dashboard')
-            ->missing('nodes')
-            ->loadDeferredProps('default', fn (AssertableInertia $reload) => $reload
-                ->has('nodes', 1)
-                ->where('nodes.0.id', '7')
-                ->where('nodes.0.givenName', 'nas')
-                ->where('nodes.0.user.name', 'alice')));
-});
-
-test('a node list failure is rescued instead of failing the page', function () {
+test('an overview failure is rescued instead of failing the page', function () {
     useHeadscaleHttpDriver();
 
     Http::fake(['headscale.test/api/v1/node' => Http::response(['code' => 7, 'message' => 'denied'], 403)]);
 
     $this->actingAs(User::factory()->create())
-        ->withHeaders(partialReloadHeaders('dashboard', 'nodes'))
+        ->withHeaders(partialReloadHeaders('dashboard', 'overview'))
         ->get(route('dashboard'))
         ->assertOk()
-        ->assertJsonPath('rescuedProps', ['nodes'])
-        ->assertJsonMissingPath('props.nodes');
+        ->assertJsonPath('rescuedProps', ['overview'])
+        ->assertJsonMissingPath('props.overview');
 });

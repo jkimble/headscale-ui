@@ -8,6 +8,14 @@ export function isExitRoute(route: string): boolean {
     return exitRoutes.includes(route);
 }
 
+export function deviceStatuses(node: Node): string[] {
+    return [
+        node.online ? 'online' : 'offline',
+        ...(node.expiryStatus === 'expiring-soon' ? ['expiring'] : []),
+        ...(node.isStale ? ['stale'] : []),
+    ];
+}
+
 export function deviceName(node: Node): string {
     return node.givenName || node.name;
 }

@@ -4,8 +4,10 @@ namespace App\Jobs;
 
 use App\Data\Headscale\BulkItemResultData;
 use App\Data\Headscale\NodeData;
+use App\Enums\ActivityResult;
 use App\Enums\BulkNodeAction;
 use App\Exceptions\HeadscaleException;
+use App\Services\ActivityLog;
 use App\Services\Headscale\BulkOperationStore;
 use App\Services\Headscale\HeadscaleClient;
 use App\Services\Headscale\RouteApprovals;
@@ -33,12 +35,13 @@ class RunBulkNodeOperation implements ShouldQueue
         public array $nodeIds,
         public ?string $tag = null,
         public array $routesByNode = [],
+        public ?string $actor = null,
     ) {}
 
     /**
      * Execute the job.
      */
-    public function handle(HeadscaleClient $headscale, BulkOperationStore $operations): void
+    public function handle(HeadscaleClient $headscale, BulkOperationStore $operations, ActivityLog $activity): void
     {
         $nodes = collect($headscale->listNodes(fresh: true))->keyBy('id');
         $presentIds = array_values(array_filter($this->nodeIds, fn (string $id): bool => $nodes->has($id)));
@@ -64,6 +67,19 @@ class RunBulkNodeOperation implements ShouldQueue
         ), $this->nodeIds);
 
         $operations->finish($this->operationId, $results);
+
+        $failures = count(array_filter($results, fn (BulkItemResultData $result): bool => ! $result->succeeded));
+
+        $activity->record(
+            $this->action->activityAction(),
+            summary: $this->summary(count($results), $failures),
+            result: match ($failures) {
+                0 => ActivityResult::Succeeded,
+                count($results) => ActivityResult::Failed,
+                default => ActivityResult::Partial,
+            },
+            actor: $this->actor,
+        );
     }
 
     /**
@@ -71,10 +87,26 @@ class RunBulkNodeOperation implements ShouldQueue
      */
     public function failed(?Throwable $exception): void
     {
-        app(BulkOperationStore::class)->fail(
-            $this->operationId,
-            $exception instanceof HeadscaleException ? $exception->userMessage() : 'The bulk action could not finish.',
+        $message = $exception instanceof HeadscaleException ? $exception->userMessage() : 'The bulk action could not finish.';
+
+        app(BulkOperationStore::class)->fail($this->operationId, $message);
+
+        app(ActivityLog::class)->record(
+            $this->action->activityAction(),
+            summary: $this->summary(count($this->nodeIds), count($this->nodeIds)),
+            result: ActivityResult::Failed,
+            message: $message,
+            actor: $this->actor,
         );
+    }
+
+    private function summary(int $total, int $failures): string
+    {
+        return collect([
+            $total === 1 ? '1 device' : "{$total} devices",
+            $this->tag,
+            $failures > 0 ? "{$failures} failed" : null,
+        ])->filter()->implode(', ');
     }
 
     /**

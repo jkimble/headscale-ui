@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\RecordsActivity;
 use App\Concerns\RespondsToHeadscale;
 use App\Data\Headscale\PolicyAnalysisData;
 use App\Data\Headscale\PolicyCheckData;
 use App\Data\Headscale\PolicySnapshotData;
+use App\Enums\ActivityAction;
 use App\Exceptions\HeadscaleException;
 use App\Http\Requests\Policy\CheckPolicyRequest;
 use App\Http\Requests\Policy\UpdatePolicyRequest;
@@ -22,7 +24,7 @@ use JsonException;
 
 class PolicyController extends Controller
 {
-    use RespondsToHeadscale;
+    use RecordsActivity, RespondsToHeadscale;
 
     public function __construct(
         private readonly HeadscaleClient $headscale,
@@ -81,11 +83,16 @@ class PolicyController extends Controller
             ]);
         }
 
-        $this->reportingFailureOn('body', function () use ($body, $current): void {
-            $this->headscale->checkPolicy($body);
-            $this->history->preserve($current->body);
-            $this->headscale->setPolicy($body);
-        });
+        $this->reportingFailureOn('body', fn () => $this->recording(
+            ActivityAction::PolicySaved,
+            null,
+            $request->filled('note') ? $request->string('note')->toString() : null,
+            function () use ($body, $current): void {
+                $this->headscale->checkPolicy($body);
+                $this->history->preserve($current->body);
+                $this->headscale->setPolicy($body);
+            },
+        ));
 
         $this->history->record($body, (string) $request->user()?->name, $request->input('note'));
 

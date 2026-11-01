@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\RecordsActivity;
 use App\Concerns\RespondsToHeadscale;
+use App\Enums\ActivityAction;
 use App\Enums\KeyExpiryPreset;
 use App\Http\Requests\PreAuthKeys\StorePreAuthKeyRequest;
 use App\Services\Headscale\DeclaredTags;
@@ -14,7 +16,7 @@ use Inertia\Response;
 
 class PreAuthKeyController extends Controller
 {
-    use RespondsToHeadscale;
+    use RecordsActivity, RespondsToHeadscale;
 
     public function __construct(private readonly HeadscaleClient $headscale) {}
 
@@ -44,12 +46,17 @@ class PreAuthKeyController extends Controller
         $key = null;
 
         $this->reportingFailureOn('userId', function () use ($request, $aclTags, $expiration, &$key): void {
-            $key = $this->headscale->createPreAuthKey(
-                $request->filled('userId') ? $request->string('userId')->toString() : null,
-                $request->boolean('reusable'),
-                $request->boolean('ephemeral'),
-                $expiration,
-                $aclTags,
+            $key = $this->recording(
+                ActivityAction::PreAuthKeyCreated,
+                null,
+                "Expires {$expiration?->toDateString()}",
+                fn () => $this->headscale->createPreAuthKey(
+                    $request->filled('userId') ? $request->string('userId')->toString() : null,
+                    $request->boolean('reusable'),
+                    $request->boolean('ephemeral'),
+                    $expiration,
+                    $aclTags,
+                ),
             );
         });
 
@@ -63,7 +70,7 @@ class PreAuthKeyController extends Controller
      */
     public function expire(string $preAuthKey): RedirectResponse
     {
-        $this->headscale->expirePreAuthKey($preAuthKey);
+        $this->recording(ActivityAction::PreAuthKeyExpired, $preAuthKey, null, fn () => $this->headscale->expirePreAuthKey($preAuthKey));
 
         return $this->backWithSuccess('Key expired.');
     }
@@ -73,7 +80,7 @@ class PreAuthKeyController extends Controller
      */
     public function destroy(string $preAuthKey): RedirectResponse
     {
-        $this->headscale->deletePreAuthKey($preAuthKey);
+        $this->recording(ActivityAction::PreAuthKeyDeleted, $preAuthKey, null, fn () => $this->headscale->deletePreAuthKey($preAuthKey));
 
         return $this->backWithSuccess('Key deleted.');
     }

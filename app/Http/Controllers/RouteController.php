@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\RecordsActivity;
 use App\Concerns\RespondsToHeadscale;
+use App\Enums\ActivityAction;
 use App\Enums\BulkNodeAction;
 use App\Http\Requests\Routes\BulkApproveRoutesRequest;
 use App\Http\Requests\Routes\RouteChangeRequest;
@@ -18,7 +20,7 @@ use Inertia\Response;
 
 class RouteController extends Controller
 {
-    use RespondsToHeadscale;
+    use RecordsActivity, RespondsToHeadscale;
 
     public function __construct(private readonly RouteApprovals $approvals) {}
 
@@ -40,7 +42,10 @@ class RouteController extends Controller
      */
     public function approve(RouteChangeRequest $request): RedirectResponse
     {
-        $this->approvals->approve($request->string('nodeId')->toString(), $request->string('route')->toString());
+        $nodeId = $request->string('nodeId')->toString();
+        $route = $request->string('route')->toString();
+
+        $this->recording(ActivityAction::RouteApproved, $nodeId, $route, fn () => $this->approvals->approve($nodeId, $route));
 
         return $this->backWithSuccess('Route approved.');
     }
@@ -50,7 +55,10 @@ class RouteController extends Controller
      */
     public function revoke(RouteChangeRequest $request): RedirectResponse
     {
-        $this->approvals->revoke($request->string('nodeId')->toString(), $request->string('route')->toString());
+        $nodeId = $request->string('nodeId')->toString();
+        $route = $request->string('route')->toString();
+
+        $this->recording(ActivityAction::RouteRevoked, $nodeId, $route, fn () => $this->approvals->revoke($nodeId, $route));
 
         return $this->backWithSuccess('Route revoked.');
     }
@@ -67,7 +75,13 @@ class RouteController extends Controller
 
         $operation = $operations->create(BulkNodeAction::ApproveRoutes, count($nodeIds));
 
-        RunBulkNodeOperation::dispatch($operation->id, BulkNodeAction::ApproveRoutes, $nodeIds, routesByNode: $routesByNode);
+        RunBulkNodeOperation::dispatch(
+            $operation->id,
+            BulkNodeAction::ApproveRoutes,
+            $nodeIds,
+            routesByNode: $routesByNode,
+            actor: $request->user()?->name,
+        );
 
         return to_route('routes.index', ['bulk' => $operation->id]);
     }
@@ -79,7 +93,12 @@ class RouteController extends Controller
     {
         $enabled = $request->boolean('enabled');
 
-        $this->approvals->setExitNode($node, $enabled);
+        $this->recording(
+            ActivityAction::ExitNodeChanged,
+            $node,
+            $enabled ? 'Turned on' : 'Turned off',
+            fn () => $this->approvals->setExitNode($node, $enabled),
+        );
 
         return $this->backWithSuccess($enabled ? 'Exit node turned on.' : 'Exit node turned off.');
     }

@@ -71,17 +71,15 @@ test('expire logs out now, sets a date, or disables expiry', function () {
         ->and($disabled->expiry)->toBeNull();
 });
 
-test('a backfill dry run reports changes without applying them', function () {
-    $changes = $this->client->backfillNodeIps()->changes;
+test('a backfill without confirmation is refused, as it is on a real server', function () {
+    $this->client->backfillNodeIps();
+})->throws(HeadscaleException::class, 'not confirmed, aborting');
+
+test('a backfill reports the changes it made and has nothing left to do', function () {
+    $changes = $this->client->backfillNodeIps(confirmed: true)->changes;
 
     expect($changes)->not->toBeEmpty()
-        ->and($this->client->backfillNodeIps()->changes)->toBe($changes);
-});
-
-test('a confirmed backfill applies the changes', function () {
-    $this->client->backfillNodeIps(confirmed: true);
-
-    expect($this->client->backfillNodeIps()->changes)->toBe([]);
+        ->and($this->client->backfillNodeIps(confirmed: true)->changes)->toBe([]);
 });
 
 test('a user with nodes cannot be deleted', function () {
@@ -155,5 +153,5 @@ test('missing records report not found', function (Closure $call) {
     'user' => [fn ($client) => $client->renameUser('999', 'x')],
     'pre-auth key' => [fn ($client) => $client->expirePreAuthKey('999')],
     'api key' => [fn ($client) => $client->expireApiKey(id: '999')],
-    'owner of a new node' => [fn ($client) => $client->registerNode('nobody', 'nodekey:abc')],
+    'owner of a new node' => [fn ($client) => $client->registerNode('nobody', 'hskey-authreq-abcdefghijklmnopqrstuvwx')],
 ]);

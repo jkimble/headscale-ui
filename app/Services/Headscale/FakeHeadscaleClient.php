@@ -118,13 +118,19 @@ class FakeHeadscaleClient implements HeadscaleClient
         ]);
     }
 
-    public function registerNode(string $userName, string $nodeKey): NodeData
+    public function registerNode(string $userName, string $authId): NodeData
     {
+        $this->assertAuthIdIsValid($authId);
+
         return $this->addNode($userName, 'node-'.Str::lower(Str::random(6)), [], RegisterMethod::Cli);
     }
 
     public function backfillNodeIps(bool $confirmed = false): BackfillResultData
     {
+        if (! $confirmed) {
+            throw new HeadscaleException('not confirmed, aborting', GrpcStatus::Unknown);
+        }
+
         $state = $this->state();
 
         $changes = [];
@@ -140,14 +146,12 @@ class FakeHeadscaleClient implements HeadscaleClient
             $state['nodes'][$id]['ipAddresses'][] = $address;
         }
 
-        if ($confirmed) {
-            $this->save($state);
-        }
+        $this->save($state);
 
         return new BackfillResultData($changes);
     }
 
-    public function debugCreateNode(string $userName, string $nodeKey, string $name, array $routes = []): NodeData
+    public function debugCreateNode(string $userName, string $authId, string $name, array $routes = []): NodeData
     {
         return $this->addNode($userName, $name, $routes, RegisterMethod::Cli);
     }
@@ -314,11 +318,11 @@ class FakeHeadscaleClient implements HeadscaleClient
         $this->save($state);
     }
 
-    public function deleteApiKey(string $prefix, ?string $id = null): void
+    public function deleteApiKey(string $prefix): void
     {
         $state = $this->state();
 
-        $key = $this->findApiKey($prefix, $id, $state);
+        $key = $this->findApiKey($prefix, null, $state);
 
         unset($state['apiKeys'][$key['id']]);
 
@@ -373,19 +377,19 @@ class FakeHeadscaleClient implements HeadscaleClient
 
     public function authRegister(string $userName, string $authId): ?NodeData
     {
-        $this->assertAuthIdIsPresent($authId);
+        $this->assertAuthIdIsValid($authId);
 
         return $this->addNode($userName, 'node-'.Str::lower(Str::random(6)), [], RegisterMethod::Cli);
     }
 
     public function authApprove(string $authId): void
     {
-        $this->assertAuthIdIsPresent($authId);
+        $this->assertAuthIdIsValid($authId);
     }
 
     public function authReject(string $authId): void
     {
-        $this->assertAuthIdIsPresent($authId);
+        $this->assertAuthIdIsValid($authId);
     }
 
     public function health(): HealthData
@@ -596,10 +600,10 @@ class FakeHeadscaleClient implements HeadscaleClient
         }
     }
 
-    private function assertAuthIdIsPresent(string $authId): void
+    private function assertAuthIdIsValid(string $authId): void
     {
-        if ($authId === '') {
-            throw new HeadscaleException('auth ID is required', GrpcStatus::InvalidArgument);
+        if (! str_starts_with($authId, 'hskey-authreq-')) {
+            throw new HeadscaleException('auth ID has invalid prefix: expected prefix "hskey-authreq-"', GrpcStatus::Unknown);
         }
     }
 

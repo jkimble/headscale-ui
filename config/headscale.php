@@ -35,7 +35,8 @@ return [
     |--------------------------------------------------------------------------
     |
     | The API key is a full-admin credential. It is read only by the service
-    | provider that builds the HTTP client and must never reach the browser.
+    | provider that builds the HTTP client, and by ConfiguredApiKey for its
+    | public prefix, and must never reach the browser.
     |
     */
 
@@ -69,5 +70,20 @@ return [
     */
 
     'homepage_api_token' => env('HOMEPAGE_API_TOKEN'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Expiry Digest
+    |--------------------------------------------------------------------------
+    |
+    | Who the daily digest of expiring devices and keys is mailed to, and how
+    | many days ahead it looks. With no recipient, the digest is not sent.
+    |
+    */
+
+    'digest' => [
+        'to' => env('HEADSCALE_DIGEST_TO'),
+        'days' => (int) env('HEADSCALE_DIGEST_DAYS', 7),
+    ],
 
 ];

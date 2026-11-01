@@ -4,6 +4,7 @@ use App\Enums\BulkNodeAction;
 use App\Enums\BulkOperationStatus;
 use App\Jobs\RunBulkNodeOperation;
 use App\Models\User;
+use App\Services\ActivityLog;
 use App\Services\Headscale\BulkOperationStore;
 use App\Services\Headscale\FakeHeadscaleClient;
 use App\Services\Headscale\HeadscaleClient;
@@ -182,7 +183,7 @@ test('the bulk job adds to each device\'s current routes and reports partial fai
     (new RunBulkNodeOperation($operation->id, BulkNodeAction::ApproveRoutes, ['3', '999'], routesByNode: [
         3 => ['10.20.1.0/24'],
         999 => ['10.0.0.0/24'],
-    ]))->handle(app(HeadscaleClient::class), $store);
+    ]))->handle(app(HeadscaleClient::class), $store, app(ActivityLog::class));
 
     $result = $store->find($operation->id);
 

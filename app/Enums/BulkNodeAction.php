@@ -23,4 +23,15 @@ enum BulkNodeAction: string
             self::ApproveRoutes => 'Approve routes',
         };
     }
+
+    public function activityAction(): ActivityAction
+    {
+        return match ($this) {
+            self::AddTag => ActivityAction::DevicesTagAdded,
+            self::RemoveTag => ActivityAction::DevicesTagRemoved,
+            self::Expire => ActivityAction::DevicesExpired,
+            self::Delete => ActivityAction::DevicesDeleted,
+            self::ApproveRoutes => ActivityAction::RoutesApproved,
+        };
+    }
 }

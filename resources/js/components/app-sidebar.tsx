@@ -1,15 +1,23 @@
 import { Link } from '@inertiajs/react';
 import {
+    History,
+    Key,
     KeyRound,
     LayoutGrid,
     MonitorSmartphone,
+    MonitorUp,
     Route,
     ShieldCheck,
     Users,
+    Wrench,
 } from 'lucide-react';
+import ActivityController from '@/actions/App/Http/Controllers/ActivityController';
+import ApiKeyController from '@/actions/App/Http/Controllers/ApiKeyController';
 import DeviceController from '@/actions/App/Http/Controllers/DeviceController';
+import MaintenanceController from '@/actions/App/Http/Controllers/MaintenanceController';
 import PolicyController from '@/actions/App/Http/Controllers/PolicyController';
 import PreAuthKeyController from '@/actions/App/Http/Controllers/PreAuthKeyController';
+import RegisterDeviceController from '@/actions/App/Http/Controllers/RegisterDeviceController';
 import RouteController from '@/actions/App/Http/Controllers/RouteController';
 import UserController from '@/actions/App/Http/Controllers/UserController';
 import AppLogo from '@/components/app-logo';
@@ -39,6 +47,11 @@ const mainNavItems: NavItem[] = [
         icon: MonitorSmartphone,
     },
     {
+        title: 'Register device',
+        href: RegisterDeviceController.index(),
+        icon: MonitorUp,
+    },
+    {
         title: 'Routes',
         href: RouteController.index(),
         icon: Route,
@@ -54,9 +67,24 @@ const mainNavItems: NavItem[] = [
         icon: KeyRound,
     },
     {
+        title: 'API keys',
+        href: ApiKeyController.index(),
+        icon: Key,
+    },
+    {
         title: 'Policy',
         href: PolicyController.index(),
         icon: ShieldCheck,
+    },
+    {
+        title: 'Maintenance',
+        href: MaintenanceController.index(),
+        icon: Wrench,
+    },
+    {
+        title: 'Activity',
+        href: ActivityController(),
+        icon: History,
     },
 ];
 
