@@ -45,6 +45,7 @@ import type { DeviceRole } from '@/lib/devices';
 import {
     deviceName,
     deviceRoles,
+    deviceStatuses,
     dnsName,
     searchableText,
 } from '@/lib/devices';
@@ -60,6 +61,8 @@ type Props = {
 const statusOptions = [
     { value: 'online', label: 'Online' },
     { value: 'offline', label: 'Offline' },
+    { value: 'expiring', label: 'Expiring soon' },
+    { value: 'stale', label: 'Not seen in 30 days' },
 ];
 
 const roleOptions: { value: DeviceRole; label: string }[] = [
@@ -239,6 +242,10 @@ function buildColumns(baseDomain: string | null) {
     ]);
 }
 
+function filterFromUrl(name: string): string[] {
+    return new URLSearchParams(window.location.search).getAll(name);
+}
+
 function matchesAny(selected: string[], values: string[]): boolean {
     return (
         selected.length === 0 ||
@@ -259,8 +266,8 @@ export function DevicesTable({ nodes, tagCatalog }: Props) {
         useState<ColumnVisibilityState>({});
     const [users, setUsers] = useState<string[]>([]);
     const [tags, setTags] = useState<string[]>([]);
-    const [statuses, setStatuses] = useState<string[]>([]);
-    const [roles, setRoles] = useState<string[]>([]);
+    const [statuses, setStatuses] = useState(() => filterFromUrl('status'));
+    const [roles, setRoles] = useState(() => filterFromUrl('role'));
 
     const filteredNodes = useMemo(
         () =>
@@ -268,9 +275,7 @@ export function DevicesTable({ nodes, tagCatalog }: Props) {
                 (node) =>
                     matchesAny(users, [node.user?.name ?? '']) &&
                     matchesAny(tags, node.tags) &&
-                    matchesAny(statuses, [
-                        node.online ? 'online' : 'offline',
-                    ]) &&
+                    matchesAny(statuses, deviceStatuses(node)) &&
                     matchesAny(roles, deviceRoles(node)),
             ),
         [nodes, users, tags, statuses, roles],
