@@ -191,15 +191,47 @@ The app serves plain HTTP, so keep the port on your LAN or tailnet, and never fo
 docker compose exec app curl -sS -o /dev/null -w '%{http_code}' <url>/health
 ```
 
-### Optional: use a registry
+### Run a private image from GHCR
 
-`.gitea/workflows/build.yml` builds and pushes an image. Set the `REGISTRY_HOST` variable and the `REGISTRY_USER` and `REGISTRY_TOKEN` secrets in Gitea. Then set `REGISTRY_IMAGE` in `.env` and run the stack with the registry override:
+You can skip the repo and the build on your server by pulling a prebuilt image from GitHub's registry, GHCR. The code doesn't need to be on GitHub. Images start out private, and each one is built for both x86 and ARM servers.
+
+On your own machine, create a GitHub token (classic) with the `write:packages` scope, then log in and publish. Paste the token when asked, and keep it out of your repo and `.env`:
 
 ```bash
-docker compose -f docker-compose.yml -f compose.registry.yml up -d
+docker login ghcr.io -u <github-username>
 ```
 
-If you run this from Portainer, add it as its own new stack and never edit an existing one.
+```bash
+GHCR_OWNER=<github-username> ./release.sh
+```
+
+On your server, create a token with only `read:packages` and log in the same way. Then create a folder holding two files from this repo: `compose.registry.yml`, and `.env.example` saved as `.env`. Fill in `.env` as in [First run](#first-run), and add the image:
+
+```dotenv
+HEADSCALE_UI_IMAGE=ghcr.io/<github-username>/headscale-ui:0.1.0
+```
+
+Then start the stack and create your login:
+
+```bash
+docker compose -f compose.registry.yml up -d
+```
+
+```bash
+docker compose -f compose.registry.yml exec app php artisan headscale:admin you@example.com
+```
+
+To release a new version, raise the number in `VERSION` following [semantic versioning](https://semver.org), commit it and run `release.sh` again. To update or roll back the server, change the version in `HEADSCALE_UI_IMAGE` and run:
+
+```bash
+docker compose -f compose.registry.yml pull
+```
+
+```bash
+docker compose -f compose.registry.yml up -d
+```
+
+`.gitea/workflows/build.yml` is an optional way to build from Gitea instead. Set its `REGISTRY_HOST` variable and `REGISTRY_USER` and `REGISTRY_TOKEN` secrets. If you run the stack from Portainer, add it as its own new stack and never edit an existing one.
 
 ### gethomepage widget
 

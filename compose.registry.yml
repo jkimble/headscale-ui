@@ -1,14 +1,76 @@
-# Optional: run a prebuilt image instead of building on the server.
-#   docker compose -f docker-compose.yml -f compose.registry.yml pull
-#   docker compose -f docker-compose.yml -f compose.registry.yml up -d
-x-registry-image: &registry-image
-    image: ${REGISTRY_IMAGE:?Set REGISTRY_IMAGE to the image in your registry}
-    pull_policy: always
+# Runs a published image, with no repo or build on the server. Put this file
+# in a folder with a .env that sets HEADSCALE_UI_IMAGE, then run
+# "docker compose -f compose.registry.yml up -d".
+name: headscale-ui
+
+x-app: &app
+    image: ${HEADSCALE_UI_IMAGE:?Set HEADSCALE_UI_IMAGE in .env}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+        APP_ENV: production
+        APP_DEBUG: 'false'
+        DB_CONNECTION: sqlite
+        DB_DATABASE: /app/data/database.sqlite
+        LOG_CHANNEL: stderr
+        LOG_LEVEL: info
+    volumes:
+        # The database lives in /app/data, not /app/database. A volume there would
+        # hide the migrations of every later image, so updates would skip them.
+        - headscale-ui-db:/app/data
+        - headscale-ui-storage:/app/storage
+    networks:
+        - headscale-ui-net
+    security_opt:
+        - no-new-privileges:true
+    cap_drop:
+        - ALL
+    logging:
+        driver: json-file
+        options:
+            max-size: 10m
+            max-file: '3'
 
 services:
     app:
-        <<: *registry-image
+        <<: *app
+        container_name: headscale-ui-app
+        ports:
+            - '${APP_PORT:-3001}:8000'
+        mem_limit: 512m
+        cpus: 1.0
+
     queue:
-        <<: *registry-image
+        <<: *app
+        container_name: headscale-ui-queue
+        command:
+            ['php', 'artisan', 'queue:work', '--tries=3', '--max-time=3600']
+        healthcheck:
+            disable: true
+        depends_on:
+            app:
+                condition: service_healthy
+        mem_limit: 256m
+        cpus: 0.5
+
     scheduler:
-        <<: *registry-image
+        <<: *app
+        container_name: headscale-ui-scheduler
+        command: ['php', 'artisan', 'schedule:work']
+        healthcheck:
+            disable: true
+        depends_on:
+            app:
+                condition: service_healthy
+        mem_limit: 128m
+        cpus: 0.25
+
+networks:
+    headscale-ui-net:
+        name: headscale-ui-net
+
+volumes:
+    headscale-ui-db:
+        name: headscale-ui-db
+    headscale-ui-storage:
+        name: headscale-ui-storage
