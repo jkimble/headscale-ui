@@ -17,14 +17,17 @@ WORKDIR /app
 COPY --from=vendor /app /app
 RUN mkdir -p storage/logs storage/framework/views \
     && npm ci --no-audit --no-fund \
-    && HEADSCALE_DRIVER=fake APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= npm run build
+    && VITE_APP_NAME="Headscale UI" HEADSCALE_DRIVER=fake APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= npm run build
 
 # Runtime: Octane on FrankenPHP as a non-root user. No config is cached here,
 # because the environment isn't known until the container starts.
 FROM dunglas/frankenphp:php8.5-alpine AS runtime
 LABEL app=headscale-ui
-RUN install-php-extensions pcntl opcache \
+RUN install-php-extensions pcntl \
     && apk add --no-cache curl \
+    && apk add --no-cache --virtual .setcap libcap-setcap \
+    && setcap -r /usr/local/bin/frankenphp \
+    && apk del .setcap \
     && addgroup -S app \
     && adduser -S -G app app
 WORKDIR /app
@@ -32,7 +35,9 @@ COPY --from=vendor /app /app
 COPY --from=assets /app/public/build /app/public/build
 RUN rm -rf public/hot .env \
     && mkdir -p data bootstrap/cache storage/logs storage/framework/views \
+    && cp vendor/laravel/octane/src/Commands/stubs/frankenphp-worker.php public/frankenphp-worker.php \
     && HEADSCALE_DRIVER=fake php artisan package:discover \
+    && ln -s /app/storage/app/public public/storage \
     && chown -R app:app data storage bootstrap/cache /data/caddy /config/caddy \
     && chmod +x docker/entrypoint.sh
 USER app

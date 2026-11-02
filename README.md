@@ -169,7 +169,7 @@ docker compose up -d
 6. `docker stats` shows each container within its memory limit.
 7. Every other container on the host is still running.
 
-The app serves plain HTTP, so keep the port on your LAN or tailnet. To reach headscale over the tailnet instead of its public URL, test it from inside the container before you change `HEADSCALE_URL`. MagicDNS names don't resolve there, so use the tailnet IP:
+The app serves plain HTTP, so keep the port on your LAN or tailnet, and never forward it on your router. To reach headscale over the tailnet instead of its public URL, test it from inside the container before you change `HEADSCALE_URL`. MagicDNS names don't resolve there, so use the tailnet IP:
 
 ```bash
 docker compose exec app curl -sS -o /dev/null -w '%{http_code}' <url>/health
