@@ -40,6 +40,9 @@ RUN rm -rf public/hot .env \
     && ln -s /app/storage/app/public public/storage \
     && chown -R app:app data storage bootstrap/cache /data/caddy /config/caddy \
     && chmod +x docker/entrypoint.sh
+ARG APP_VERSION=dev
+LABEL org.opencontainers.image.title=headscale-ui \
+    org.opencontainers.image.version=$APP_VERSION
 USER app
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
