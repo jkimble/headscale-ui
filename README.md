@@ -147,6 +147,8 @@ docker compose up -d
 
 `docker-compose.yml` sets `APP_ENV`, `APP_DEBUG`, the database, and logging itself. These override `.env`, so a copied development file can't turn on debug mode.
 
+If the containers keep restarting and the logs say `exec /app/docker/entrypoint.sh: operation not permitted`, your Docker can't apply the `no-new-privileges` setting. This happens with Docker installed from snap, where AppArmor blocks it. Add `NO_NEW_PRIVILEGES=false` to `.env` and recreate the containers. They still run as a non-root user with every capability dropped.
+
 ### Update and roll back
 
 ```bash
