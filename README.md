@@ -103,7 +103,105 @@ Bulk actions need a queue worker. `composer dev` starts one for you. If you serv
 
 Destructive actions ask for your password again. Headscale's API doesn't expose device OS, client version, traffic or latency, so the app can't show them.
 
-Docker deployment isn't available yet.
+## Deploy with Docker
+
+The stack runs three containers from one image: the app, a queue worker and a scheduler. It publishes one port, `3001` by default, which you can change with `APP_PORT`. It uses its own network and volumes, all prefixed `headscale-ui-`, so it doesn't touch anything else on the host.
+
+### First run
+
+```bash
+git clone <your-repo-url> headscale-ui
+cd headscale-ui
+cp .env.example .env
+```
+
+Fill in `.env`. Set `APP_URL`, `HEADSCALE_DRIVER=http`, `HEADSCALE_URL` and `HEADSCALE_API_KEY`. Generate `APP_KEY` once and never change it:
+
+```bash
+docker run --rm php:8.5-cli-alpine php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"
+```
+
+Then start the stack and create your login:
+
+```bash
+docker compose up -d --build
+```
+
+```bash
+docker compose exec app php artisan headscale:admin you@example.com
+```
+
+### Update and roll back
+
+```bash
+./deploy.sh
+```
+
+To roll back, check out the previous version and deploy it. Migrations only run forward, so a destructive one needs a working `down()`.
+
+```bash
+git checkout <previous-sha> && docker compose up -d --build
+```
+
+### Backups
+
+The app's only unique data is its policy history and activity log, stored in the `headscale-ui-db` volume. The scheduler copies the database to `storage/backups` weekly and keeps 8 copies. To run a backup yourself:
+
+```bash
+docker compose exec app php artisan headscale-ui:backup
+```
+
+To restore one, stop the app, copy the backup over the database, and start it again:
+
+```bash
+docker compose stop app queue scheduler
+docker compose run --rm --no-deps --entrypoint cp app /app/storage/backups/<backup-file> /app/data/database.sqlite
+docker compose up -d
+```
+
+### Check the deployment
+
+1. `curl -f http://<host>:3001/up` returns 200.
+2. `docker compose ps` shows all three containers running, and `app` healthy.
+3. Login works and the devices list shows real devices.
+4. `curl -H "Authorization: Bearer <token>" http://<host>:3001/api/summary` returns counts.
+5. `docker compose down && docker compose up -d --build` keeps the Activity page's rows.
+6. `docker stats` shows each container within its memory limit.
+7. Every other container on the host is still running.
+
+The app serves plain HTTP, so keep the port on your LAN or tailnet, and never forward it on your router. To reach headscale over the tailnet instead of its public URL, test it from inside the container before you change `HEADSCALE_URL`. MagicDNS names don't resolve there, so use the tailnet IP:
+
+```bash
+docker compose exec app curl -sS -o /dev/null -w '%{http_code}' <url>/health
+```
+
+### Optional: use a registry
+
+`.gitea/workflows/build.yml` builds and pushes an image. Set the `REGISTRY_HOST` variable and the `REGISTRY_USER` and `REGISTRY_TOKEN` secrets in Gitea. Then set `REGISTRY_IMAGE` in `.env` and run the stack with the registry override:
+
+```bash
+docker compose -f docker-compose.yml -f compose.registry.yml up -d
+```
+
+If you run this from Portainer, add it as its own new stack and never edit an existing one.
+
+### gethomepage widget
+
+```yaml
+- Headscale:
+      widget:
+          type: customapi
+          url: http://<host>:3001/api/summary
+          headers:
+              Authorization: Bearer <token>
+          mappings:
+              - field: onlineNodes
+                label: Online
+              - field: totalNodes
+                label: Devices
+              - field: pendingRoutes
+                label: Routes to approve
+```
 
 ## Development
 
