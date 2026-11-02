@@ -109,6 +109,8 @@ The stack runs three containers from one image: the app, a queue worker and a sc
 
 ### First run
 
+No image is published yet, so you clone the repo and build the image on your server.
+
 ```bash
 git clone <your-repo-url> headscale-ui
 cd headscale-ui
@@ -130,6 +132,20 @@ docker compose up -d --build
 ```bash
 docker compose exec app php artisan headscale:admin you@example.com
 ```
+
+### Configuration
+
+All settings go in the `.env` file next to `docker-compose.yml`, so you shouldn't need to edit the compose file. Compose passes `.env` to all three containers. It isn't copied into the image, so your API key stays out of it.
+
+Don't change settings inside a running container, because those changes are lost whenever it's recreated, including on every update. Edit `.env` and recreate the containers instead:
+
+```bash
+docker compose up -d
+```
+
+`docker compose restart` isn't enough, because containers only read `.env` when they're created.
+
+`docker-compose.yml` sets `APP_ENV`, `APP_DEBUG`, the database, and logging itself. These override `.env`, so a copied development file can't turn on debug mode.
 
 ### Update and roll back
 
