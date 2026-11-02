@@ -22,7 +22,7 @@ x-app: &app
     networks:
         - headscale-ui-net
     security_opt:
-        - no-new-privileges:true
+        - no-new-privileges:${NO_NEW_PRIVILEGES:-true}
     cap_drop:
         - ALL
     logging:
