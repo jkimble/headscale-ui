@@ -1,4 +1,5 @@
-import { Head, Link, usePage, usePoll } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { useBackgroundPoll } from '@/hooks/use-background-poll';
 import type { LucideIcon } from 'lucide-react';
 import {
     Clock,
@@ -204,11 +205,9 @@ export default function Dashboard({ overview }: Props) {
     const page = usePage();
     const lastUpdateFailed = page.rescuedProps?.includes('overview') ?? false;
 
-    usePoll(
-        page.props.headscale?.pollMs ?? 8000,
-        { only: ['overview'] },
-        { background: 'pause' },
-    );
+    useBackgroundPoll(page.props.headscale?.pollMs ?? 8000, {
+        only: ['overview'],
+    });
 
     return (
         <>

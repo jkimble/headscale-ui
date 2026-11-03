@@ -1,4 +1,5 @@
-import { Head, Link, setLayoutProps, usePage, usePoll } from '@inertiajs/react';
+import { Head, Link, setLayoutProps, usePage } from '@inertiajs/react';
+import { useBackgroundPoll } from '@/hooks/use-background-poll';
 import DeviceController from '@/actions/App/Http/Controllers/DeviceController';
 import UserController from '@/actions/App/Http/Controllers/UserController';
 import { OnlineDot } from '@/components/devices/device-badges';
@@ -29,11 +30,9 @@ export default function UsersShow({ user, devices, preAuthKeys }: Props) {
         ],
     });
 
-    usePoll(
-        headscale?.pollMs ?? 8000,
-        { only: ['user', 'devices', 'preAuthKeys'] },
-        { background: 'pause' },
-    );
+    useBackgroundPoll(headscale?.pollMs ?? 8000, {
+        only: ['user', 'devices', 'preAuthKeys'],
+    });
 
     return (
         <>

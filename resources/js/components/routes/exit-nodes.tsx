@@ -1,3 +1,5 @@
+import { EmptyState } from '@/components/empty-state';
+import { Share2 } from 'lucide-react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import DeviceController from '@/actions/App/Http/Controllers/DeviceController';
@@ -56,9 +58,10 @@ export function ExitNodes({ nodes }: { nodes: ExitNode[] }) {
 
     if (nodes.length === 0) {
         return (
-            <p className="rounded-xl border border-sidebar-border/70 p-6 text-center text-sm text-muted-foreground dark:border-sidebar-border">
-                No device is offering to be an exit node.
-            </p>
+            <EmptyState
+                icon={Share2}
+                title="No device is offering to be an exit node"
+            />
         );
     }
 

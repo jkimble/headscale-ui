@@ -1,3 +1,5 @@
+import { EmptyState } from '@/components/empty-state';
+import { Key } from 'lucide-react';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import PreAuthKeyController from '@/actions/App/Http/Controllers/PreAuthKeyController';
@@ -57,9 +59,11 @@ export function PreAuthKeysTable({ keys }: { keys: PreAuthKey[] }) {
 
     if (keys.length === 0) {
         return (
-            <p className="text-sm text-muted-foreground">
-                No pre-auth keys yet.
-            </p>
+            <EmptyState
+                icon={Key}
+                title="No pre-auth keys yet"
+                description="Create one to add a device without an interactive login."
+            />
         );
     }
 

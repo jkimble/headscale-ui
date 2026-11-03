@@ -1,4 +1,5 @@
-import { Head, usePage, usePoll } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
+import { useBackgroundPoll } from '@/hooks/use-background-poll';
 import { useState } from 'react';
 import PreAuthKeyController from '@/actions/App/Http/Controllers/PreAuthKeyController';
 import { CreateKeyDialog } from '@/components/pre-auth-keys/create-key-dialog';
@@ -24,11 +25,9 @@ export default function PreAuthKeysIndex({
     const lastUpdateFailed =
         page.rescuedProps?.includes('preAuthKeys') ?? false;
 
-    usePoll(
-        page.props.headscale?.pollMs ?? 8000,
-        { only: ['preAuthKeys'] },
-        { background: 'pause' },
-    );
+    useBackgroundPoll(page.props.headscale?.pollMs ?? 8000, {
+        only: ['preAuthKeys'],
+    });
 
     return (
         <>

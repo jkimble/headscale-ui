@@ -1,4 +1,5 @@
-import { usePage, usePoll } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
+import { useBackgroundPoll } from '@/hooks/use-background-poll';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -7,6 +8,7 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { useConnection } from '@/hooks/use-connection';
 import { cn } from '@/lib/utils';
 
 const stateDisplay: Record<
@@ -20,18 +22,19 @@ const stateDisplay: Record<
 
 export function HeadscaleStatusPill() {
     const { headscale, headscaleStatus } = usePage().props;
+    const isConnected = useConnection();
 
-    usePoll(
-        headscale?.pollMs ?? 8000,
-        { only: ['headscaleStatus'] },
-        { background: 'pause' },
-    );
+    useBackgroundPoll(headscale?.pollMs ?? 8000, { only: ['headscaleStatus'] });
 
     if (!headscaleStatus) {
         return <Skeleton className="h-6 w-24 rounded-md" />;
     }
 
-    const { label, dotClassName } = stateDisplay[headscaleStatus.state];
+    const { label, dotClassName } =
+        stateDisplay[isConnected ? headscaleStatus.state : 'unreachable'];
+    const message = isConnected
+        ? headscaleStatus.message
+        : 'This app stopped responding, so this page may be out of date. It updates again when the app is back.';
 
     return (
         <div className="flex items-center gap-2">
@@ -48,10 +51,10 @@ export function HeadscaleStatusPill() {
                                     dotClassName,
                                 )}
                             />
-                            {label}
+                            {isConnected ? label : 'App unreachable'}
                         </Badge>
                     </TooltipTrigger>
-                    <TooltipContent>{headscaleStatus.message}</TooltipContent>
+                    <TooltipContent>{message}</TooltipContent>
                 </Tooltip>
             </TooltipProvider>
         </div>

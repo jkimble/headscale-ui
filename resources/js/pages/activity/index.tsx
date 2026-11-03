@@ -1,3 +1,5 @@
+import { EmptyState } from '@/components/empty-state';
+import { History } from 'lucide-react';
 import { Head, Link } from '@inertiajs/react';
 import ActivityController from '@/actions/App/Http/Controllers/ActivityController';
 import { RelativeTime } from '@/components/devices/device-time';
@@ -45,9 +47,10 @@ export default function ActivityIndex({ activity }: Props) {
                 </div>
 
                 {activity.data.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                        Nothing has been done through this app yet.
-                    </p>
+                    <EmptyState
+                        icon={History}
+                        title="Nothing has been done through this app yet"
+                    />
                 ) : (
                     <TooltipProvider>
                         <ul className="divide-y divide-sidebar-border/70 rounded-xl border border-sidebar-border/70 dark:divide-sidebar-border dark:border-sidebar-border">

@@ -1,4 +1,5 @@
-import { Head, usePage, usePoll } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
+import { useBackgroundPoll } from '@/hooks/use-background-poll';
 import { useState } from 'react';
 import DeviceController from '@/actions/App/Http/Controllers/DeviceController';
 import { BulkOperationStatus } from '@/components/devices/bulk-operation-status';
@@ -23,14 +24,10 @@ export default function DevicesIndex({
     const now = useNow(1000);
     const [updatedAt, setUpdatedAt] = useState(() => Date.now());
 
-    usePoll(
-        page.props.headscale?.pollMs ?? 8000,
-        {
-            only: ['nodes', 'bulkOperation'],
-            onSuccess: () => setUpdatedAt(Date.now()),
-        },
-        { background: 'pause' },
-    );
+    useBackgroundPoll(page.props.headscale?.pollMs ?? 8000, {
+        only: ['nodes', 'bulkOperation'],
+        onSuccess: () => setUpdatedAt(Date.now()),
+    });
 
     const secondsSinceUpdate = Math.max(
         0,
