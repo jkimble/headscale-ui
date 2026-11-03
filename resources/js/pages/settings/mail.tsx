@@ -275,7 +275,12 @@ export default function MailSettings({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                        <Button disabled={form.processing}>Save</Button>
+                        <Button
+                            disabled={form.processing}
+                            data-test="save-mail-settings"
+                        >
+                            Save
+                        </Button>
                         {source === 'saved' && (
                             <Button
                                 type="button"
