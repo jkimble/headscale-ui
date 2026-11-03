@@ -255,7 +255,7 @@ docker compose -f compose.registry.yml pull
 docker compose -f compose.registry.yml up -d
 ```
 
-`.gitea/workflows/build.yml` is an optional way to build from Gitea instead. Set its `REGISTRY_HOST` variable and `REGISTRY_USER` and `REGISTRY_TOKEN` secrets. If you run the stack from Portainer, add it as its own new stack and never edit an existing one.
+If you run the stack from Portainer, add it as its own new stack and never edit an existing one.
 
 ### gethomepage widget
 
