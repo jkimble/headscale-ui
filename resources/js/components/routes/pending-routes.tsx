@@ -1,3 +1,5 @@
+import { EmptyState } from '@/components/empty-state';
+import { CircleCheck } from 'lucide-react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import DeviceController from '@/actions/App/Http/Controllers/DeviceController';
@@ -77,9 +79,10 @@ export function PendingRoutes({ entries, pendingExitNodes }: Props) {
             )}
 
             {entries.length === 0 ? (
-                <p className="rounded-xl border border-sidebar-border/70 p-6 text-center text-sm text-muted-foreground dark:border-sidebar-border">
-                    No subnet routes are waiting for approval.
-                </p>
+                <EmptyState
+                    icon={CircleCheck}
+                    title="No subnet routes are waiting for approval"
+                />
             ) : (
                 <>
                     {selectedEntries.length > 0 && (

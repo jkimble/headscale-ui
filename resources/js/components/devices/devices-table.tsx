@@ -1,3 +1,6 @@
+import RegisterDeviceController from '@/actions/App/Http/Controllers/RegisterDeviceController';
+import { EmptyState } from '@/components/empty-state';
+import { Monitor, SearchX } from 'lucide-react';
 import { Link, usePage } from '@inertiajs/react';
 import type {
     ColumnVisibilityState,
@@ -336,6 +339,8 @@ export function DevicesTable({ nodes, tagCatalog }: Props) {
                     type="search"
                     aria-label="Search devices"
                     placeholder="Search name, IP, user or tag"
+                    data-shortcut="search"
+                    aria-keyshortcuts="/"
                     className="h-8 w-64"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
@@ -476,11 +481,41 @@ export function DevicesTable({ nodes, tagCatalog }: Props) {
                 </table>
 
                 {rows.length === 0 && (
-                    <p className="p-6 text-center text-sm text-muted-foreground">
-                        {nodes.length === 0
-                            ? 'No devices are registered on this headscale server yet.'
-                            : 'No devices match these filters.'}
-                    </p>
+                    <div className="p-4">
+                        {nodes.length === 0 ? (
+                            <EmptyState
+                                icon={Monitor}
+                                title="No devices yet"
+                                description="Nothing is registered on this headscale server."
+                                action={
+                                    <Button variant="outline" size="sm" asChild>
+                                        <Link
+                                            href={
+                                                RegisterDeviceController.index()
+                                                    .url
+                                            }
+                                        >
+                                            Register a device
+                                        </Link>
+                                    </Button>
+                                }
+                            />
+                        ) : (
+                            <EmptyState
+                                icon={SearchX}
+                                title="No devices match these filters"
+                                action={
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={clearFilters}
+                                    >
+                                        Clear filters
+                                    </Button>
+                                }
+                            />
+                        )}
+                    </div>
                 )}
             </div>
 

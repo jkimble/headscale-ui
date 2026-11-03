@@ -1,6 +1,7 @@
 <?php
 
 use App\Mail\ExpiryDigest;
+use App\Models\MailSetting;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
@@ -66,7 +67,7 @@ test('it skips quietly with no recipient and never calls headscale', function ()
     Http::fake();
 
     $this->artisan('headscale:expiry-digest')
-        ->expectsOutputToContain('HEADSCALE_DIGEST_TO')
+        ->expectsOutputToContain('No digest recipient')
         ->assertSuccessful();
 
     Http::assertNothingSent();
@@ -106,4 +107,24 @@ test('the digest is scheduled daily', function () {
 
     expect($event)->not->toBeNull()
         ->and($event->expression)->toBe('0 8 * * *');
+});
+
+test('saved mail settings choose the recipient and how far to look', function () {
+    fakeDigestServer();
+    config(['headscale.digest.to' => 'env@example.test']);
+    MailSetting::factory()->create(['digest_to' => 'saved@example.test', 'digest_days' => 3]);
+
+    $this->artisan('headscale:expiry-digest')->assertSuccessful();
+
+    Mail::assertSent(ExpiryDigest::class, fn (ExpiryDigest $mail) => $mail->hasTo('saved@example.test') && $mail->days === 3);
+});
+
+test('a blank saved recipient turns the digest off', function () {
+    fakeDigestServer();
+    config(['headscale.digest.to' => 'env@example.test']);
+    MailSetting::factory()->create(['digest_to' => null]);
+
+    $this->artisan('headscale:expiry-digest')->assertSuccessful();
+
+    Mail::assertNothingSent();
 });

@@ -1,4 +1,7 @@
-import { Head, Link, usePage, usePoll } from '@inertiajs/react';
+import { EmptyState } from '@/components/empty-state';
+import { Users } from 'lucide-react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { useBackgroundPoll } from '@/hooks/use-background-poll';
 import UserController from '@/actions/App/Http/Controllers/UserController';
 import { RelativeTime } from '@/components/devices/device-time';
 import { DeviceOwner } from '@/components/devices/device-owner';
@@ -18,11 +21,9 @@ export default function UsersIndex({ users }: Props) {
     const page = usePage();
     const lastUpdateFailed = page.rescuedProps?.includes('users') ?? false;
 
-    usePoll(
-        page.props.headscale?.pollMs ?? 8000,
-        { only: ['users'] },
-        { background: 'pause' },
-    );
+    useBackgroundPoll(page.props.headscale?.pollMs ?? 8000, {
+        only: ['users'],
+    });
 
     return (
         <>
@@ -140,10 +141,13 @@ export default function UsersIndex({ users }: Props) {
                         </table>
 
                         {users.length === 0 && (
-                            <p className="p-6 text-center text-sm text-muted-foreground">
-                                No users yet. Create one to start registering
-                                devices.
-                            </p>
+                            <div className="p-4">
+                                <EmptyState
+                                    icon={Users}
+                                    title="No users yet"
+                                    description="Create one to start registering devices."
+                                />
+                            </div>
                         )}
                     </div>
                 ) : lastUpdateFailed ? (

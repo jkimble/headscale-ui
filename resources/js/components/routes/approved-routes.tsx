@@ -1,3 +1,5 @@
+import { EmptyState } from '@/components/empty-state';
+import { Network } from 'lucide-react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import DeviceController from '@/actions/App/Http/Controllers/DeviceController';
@@ -40,9 +42,10 @@ export function ApprovedRoutes({ entries }: { entries: RouteEntry[] }) {
 
     if (entries.length === 0) {
         return (
-            <p className="rounded-xl border border-sidebar-border/70 p-6 text-center text-sm text-muted-foreground dark:border-sidebar-border">
-                No subnet routes are approved yet.
-            </p>
+            <EmptyState
+                icon={Network}
+                title="No subnet routes are approved yet"
+            />
         );
     }
 

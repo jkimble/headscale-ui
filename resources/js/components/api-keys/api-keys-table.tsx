@@ -1,3 +1,5 @@
+import { EmptyState } from '@/components/empty-state';
+import { KeyRound } from 'lucide-react';
 import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import ApiKeyController from '@/actions/App/Http/Controllers/ApiKeyController';
@@ -66,7 +68,11 @@ export function ApiKeysTable({ keys, inUsePrefix }: Props) {
 
     if (keys.length === 0) {
         return (
-            <p className="text-sm text-muted-foreground">No API keys yet.</p>
+            <EmptyState
+                icon={KeyRound}
+                title="No API keys yet"
+                description="Create one to give another tool access to headscale."
+            />
         );
     }
 

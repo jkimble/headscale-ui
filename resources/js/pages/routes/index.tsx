@@ -1,4 +1,5 @@
-import { Head, usePage, usePoll } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
+import { useBackgroundPoll } from '@/hooks/use-background-poll';
 import { useState } from 'react';
 import RouteController from '@/actions/App/Http/Controllers/RouteController';
 import { BulkOperationStatus } from '@/components/devices/bulk-operation-status';
@@ -20,11 +21,9 @@ export default function RoutesIndex({ overview, bulkOperation }: Props) {
     const [tab, setTab] = useState<Tab>('pending');
     const lastUpdateFailed = page.rescuedProps?.includes('overview') ?? false;
 
-    usePoll(
-        page.props.headscale?.pollMs ?? 8000,
-        { only: ['overview', 'bulkOperation'] },
-        { background: 'pause' },
-    );
+    useBackgroundPoll(page.props.headscale?.pollMs ?? 8000, {
+        only: ['overview', 'bulkOperation'],
+    });
 
     const pendingExitNodes =
         overview?.exitNodes.filter(

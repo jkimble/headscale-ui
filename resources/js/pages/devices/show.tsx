@@ -1,4 +1,5 @@
-import { Head, setLayoutProps, usePage, usePoll } from '@inertiajs/react';
+import { Head, setLayoutProps, usePage } from '@inertiajs/react';
+import { useBackgroundPoll } from '@/hooks/use-background-poll';
 import type { ReactNode } from 'react';
 import DeviceController from '@/actions/App/Http/Controllers/DeviceController';
 import { CopyValue } from '@/components/copy-value';
@@ -100,11 +101,7 @@ export default function DevicesShow({ node, tagCatalog }: Props) {
         ],
     });
 
-    usePoll(
-        headscale?.pollMs ?? 8000,
-        { only: ['node'] },
-        { background: 'pause' },
-    );
+    useBackgroundPoll(headscale?.pollMs ?? 8000, { only: ['node'] });
 
     return (
         <>

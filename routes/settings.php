@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Settings\HeadscaleController;
+use App\Http\Controllers\Settings\MailController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -24,6 +25,15 @@ Route::middleware(['auth'])->group(function () {
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
 
     Route::get('settings/headscale', HeadscaleController::class)->name('headscale.show');
+
+    Route::middleware(RequirePassword::class)->group(function () {
+        Route::get('settings/mail', [MailController::class, 'edit'])->name('mail.edit');
+        Route::put('settings/mail', [MailController::class, 'update'])->name('mail.update');
+        Route::delete('settings/mail', [MailController::class, 'destroy'])->name('mail.destroy');
+        Route::post('settings/mail/test', [MailController::class, 'test'])
+            ->middleware('throttle:6,1')
+            ->name('mail.test');
+    });
 });
 
 Route::get('.well-known/passkey-endpoints', function () {
