@@ -103,7 +103,27 @@ Bulk actions need a queue worker. `composer dev` starts one for you. If you serv
 - **Mail settings:** choose the mail server and digest recipient in the app, and send a test email
 - **Keyboard shortcuts:** `/` to search, and `g` then `d`, `u` or `p` for Devices, Users or Policy
 
-Destructive actions ask for your password again. Headscale's API doesn't expose device OS, client version, traffic or latency, so the app can't show them.
+## Security model
+
+- **API key:** the headscale key stays on the server and is only used by the app's controllers. It never reaches the browser, and a test checks that.
+- **Login:** there's one admin account, created with `php artisan headscale:admin`. Registration and password reset are turned off.
+- **Password checks:** deleting or expiring a device, deleting a user, changing API keys, saving the policy, running a backfill and opening the mail settings all ask for your password again.
+- **Mail password:** a password saved on the Mail settings page is encrypted with `APP_KEY` and never sent to the browser. It can't be read if `APP_KEY` changes, so keep your `.env` backed up.
+- **Network:** the app serves plain HTTP, so keep it on your LAN or tailnet. If you ever expose it, put it behind a reverse proxy with TLS and its own access control.
+- **Summary endpoint:** `GET /api/summary` doesn't exist until you set `HOMEPAGE_API_TOKEN`.
+
+## What this UI can't show
+
+Headscale's API doesn't provide these, so the app leaves them out instead of guessing.
+
+| Not shown                                                   | Why                                                                        |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Device OS, client version, hostname, architecture, updates  | The API has no `hostinfo`.                                                 |
+| Endpoints, DERP relay, latency, traffic, direct or relayed  | The API has no network telemetry.                                          |
+| DERP, DNS, MagicDNS, Taildrop, Funnel, Serve, server config | The API has no endpoints for them. They live in headscale's `config.yaml`. |
+| Moving a device to another user                             | The API has no way to reassign a device.                                   |
+| A real test of whether A can reach B                        | Headscale only validates a policy. The Access view is this app's own work. |
+| Changes made outside this app                               | Headscale has no audit log, so Activity only covers this app.              |
 
 ## Deploy with Docker
 
@@ -111,7 +131,7 @@ The stack runs three containers from one image: the app, a queue worker and a sc
 
 ### First run
 
-No image is published yet, so you clone the repo and build the image on your server.
+This builds the image on your server from a clone of the repo. To pull a prebuilt image instead, see [Run a private image from GHCR](#run-a-private-image-from-ghcr).
 
 ```bash
 git clone <your-repo-url> headscale-ui
@@ -262,3 +282,13 @@ composer test
 ```
 
 This runs the linter, static analysis and the test suite. Tests never touch a real server.
+
+The browser tests in `tests/Browser` need Chromium and a current build:
+
+```bash
+npx playwright install chromium
+```
+
+```bash
+npm run build
+```
