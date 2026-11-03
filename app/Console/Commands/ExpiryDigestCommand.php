@@ -6,6 +6,7 @@ use App\Data\Headscale\AttentionItemData;
 use App\Exceptions\HeadscaleException;
 use App\Mail\ExpiryDigest;
 use App\Services\Headscale\TailnetOverview;
+use App\Services\MailSettings;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -18,17 +19,17 @@ class ExpiryDigestCommand extends Command
     /**
      * Execute the console command.
      */
-    public function handle(TailnetOverview $overview): int
+    public function handle(TailnetOverview $overview, MailSettings $mailSettings): int
     {
-        $recipient = config('headscale.digest.to');
+        $recipient = $mailSettings->digestRecipient();
 
         if (! is_string($recipient) || $recipient === '') {
-            $this->components->warn('HEADSCALE_DIGEST_TO is not set, so no digest was sent.');
+            $this->components->warn('No digest recipient is set, so no digest was sent.');
 
             return self::SUCCESS;
         }
 
-        $days = (int) ($this->option('days') ?? config('headscale.digest.days'));
+        $days = (int) ($this->option('days') ?? $mailSettings->digestDays());
 
         try {
             $items = array_values(array_filter(
@@ -46,6 +47,8 @@ class ExpiryDigestCommand extends Command
 
             return self::SUCCESS;
         }
+
+        $mailSettings->apply();
 
         Mail::to($recipient)->send(new ExpiryDigest($items, $days));
 

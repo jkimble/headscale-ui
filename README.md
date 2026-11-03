@@ -77,7 +77,7 @@ Then restart headscale. The Policy page explains what to do if no policy is set.
 | `HOMEPAGE_API_TOKEN`     | Turns on `GET /api/summary`, which uses this as a bearer token.                          |
 | `HEADSCALE_FAKE_POLICY`  | Sets which policy state the fake driver shows: `database`, `unset`, `file` or `no-file`. |
 
-The digest also needs the `MAIL_*` settings, and it only runs while the scheduler does:
+The digest also needs a mail server, set with the `MAIL_*` settings or on the Mail settings page, which replaces them once you save. It only runs while the scheduler does:
 
 ```bash
 php artisan schedule:work
@@ -100,6 +100,8 @@ Bulk actions need a queue worker. `composer dev` starts one for you. If you serv
 - **Activity:** a log of every change made through this app
 - **Homepage widget:** `GET /api/summary` provides counts for gethomepage
 - **Expiry digest:** a daily email of devices and keys about to expire
+- **Mail settings:** choose the mail server and digest recipient in the app, and send a test email
+- **Keyboard shortcuts:** `/` to search, and `g` then `d`, `u` or `p` for Devices, Users or Policy
 
 Destructive actions ask for your password again. Headscale's API doesn't expose device OS, client version, traffic or latency, so the app can't show them.
 

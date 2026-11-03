@@ -34,6 +34,9 @@ enum ActivityAction: string
     case AuthRejected = 'auth.rejected';
     case IpsBackfilled = 'maintenance.ips-backfilled';
     case DemoDataSeeded = 'maintenance.demo-data-seeded';
+    case MailSettingsSaved = 'mail.settings-saved';
+    case MailSettingsReset = 'mail.settings-reset';
+    case TestEmailSent = 'mail.test-sent';
 
     public function targetType(): string
     {
@@ -71,6 +74,9 @@ enum ActivityAction: string
             self::AuthRejected => 'Rejected an auth request',
             self::IpsBackfilled => 'Ran an IP backfill',
             self::DemoDataSeeded => 'Added demo data',
+            self::MailSettingsSaved => 'Changed the mail settings',
+            self::MailSettingsReset => 'Reset the mail settings',
+            self::TestEmailSent => 'Sent a test email',
         };
     }
 }
