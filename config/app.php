@@ -69,6 +69,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Schedule Timezone
+    |--------------------------------------------------------------------------
+    |
+    | The timezone scheduled tasks run in, such as the 08:00 expiry digest.
+    | Stored times stay in UTC. An unknown name falls back to UTC rather
+    | than stopping the scheduler.
+    |
+    */
+
+    'schedule_timezone' => in_array(env('SCHEDULE_TIMEZONE'), timezone_identifiers_list(), true)
+        ? env('SCHEDULE_TIMEZONE')
+        : 'UTC',
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |

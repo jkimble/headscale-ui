@@ -106,8 +106,24 @@ test('the digest is scheduled daily', function () {
         ->first(fn ($event): bool => str_contains((string) $event->command, 'headscale:expiry-digest'));
 
     expect($event)->not->toBeNull()
-        ->and($event->expression)->toBe('0 8 * * *');
+        ->and($event->expression)->toBe('0 8 * * *')
+        ->and($event->timezone)->toBe(config('app.schedule_timezone'));
 });
+
+test('the schedule timezone comes from the environment and falls back to UTC', function (?string $value, string $expected) {
+    $value === null ? putenv('SCHEDULE_TIMEZONE') : putenv("SCHEDULE_TIMEZONE={$value}");
+
+    try {
+        expect((require config_path('app.php'))['schedule_timezone'])->toBe($expected);
+    } finally {
+        putenv('SCHEDULE_TIMEZONE');
+    }
+})->with([
+    'unset' => [null, 'UTC'],
+    'a known zone' => ['America/New_York', 'America/New_York'],
+    'a typo' => ['America/New_Yrok', 'UTC'],
+    'an abbreviation' => ['EST', 'UTC'],
+]);
 
 test('saved mail settings choose the recipient and how far to look', function () {
     fakeDigestServer();

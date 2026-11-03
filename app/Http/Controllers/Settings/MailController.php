@@ -46,6 +46,7 @@ class MailController extends Controller
             'fromName' => $saved->from_name ?? config('mail.from.name'),
             'digestTo' => $this->mailSettings->digestRecipient(),
             'digestDays' => $this->mailSettings->digestDays(),
+            'digestSchedule' => config('headscale.digest.time').' '.config('app.schedule_timezone'),
         ]);
     }
 

@@ -63,6 +63,7 @@ test('the page starts from the environment settings', function () {
         ->where('port', 2525)
         ->where('hasPassword', true)
         ->where('digestTo', 'env@example.test')
+        ->where('digestSchedule', '08:00 UTC')
         ->missing('password')
     );
 });

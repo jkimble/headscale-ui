@@ -74,6 +74,7 @@ Then restart headscale. The Policy page explains what to do if no policy is set.
 | `HEADSCALE_POLL_MS`      | How often pages refresh, in milliseconds. The default is 8000.                           |
 | `HEADSCALE_DIGEST_TO`    | Email address for the daily digest of expiring devices and keys.                         |
 | `HEADSCALE_DIGEST_DAYS`  | How many days ahead the digest looks. The default is 7.                                  |
+| `SCHEDULE_TIMEZONE`      | The timezone for the 08:00 digest, like `America/New_York`. The default is UTC.          |
 | `HOMEPAGE_API_TOKEN`     | Turns on `GET /api/summary`, which uses this as a bearer token.                          |
 | `HEADSCALE_FAKE_POLICY`  | Sets which policy state the fake driver shows: `database`, `unset`, `file` or `no-file`. |
 

@@ -33,6 +33,7 @@ type Props = {
     fromName: string;
     digestTo: string | null;
     digestDays: number;
+    digestSchedule: string;
 };
 
 const providers = [
@@ -54,6 +55,7 @@ export default function MailSettings({
     fromName,
     digestTo,
     digestDays,
+    digestSchedule,
 }: Props) {
     const form = useForm({
         host,
@@ -273,6 +275,13 @@ export default function MailSettings({
                             <InputError message={form.errors.digestDays} />
                         </div>
                     </div>
+
+                    <p className="text-sm text-muted-foreground">
+                        Digests go out daily at {digestSchedule}, and only when
+                        something expires within that many days. Set
+                        SCHEDULE_TIMEZONE in your environment to change the
+                        timezone.
+                    </p>
 
                     <div className="flex flex-wrap items-center gap-2">
                         <Button
