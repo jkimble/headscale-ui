@@ -303,14 +303,4 @@ If you run the stack from Portainer, add it as its own new stack and never edit 
 composer test
 ```
 
-This runs the linter, static analysis and the test suite. Tests never touch a real server.
-
-The browser tests in `tests/Browser` need Chromium and a current build:
-
-```bash
-npx playwright install chromium
-```
-
-```bash
-npm run build
-```
+This runs the linter, static analysis and the test suite. Tests never touch a real server, and need no browser.
