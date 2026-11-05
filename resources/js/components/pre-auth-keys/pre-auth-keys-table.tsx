@@ -71,7 +71,7 @@ export function PreAuthKeysTable({ keys }: { keys: PreAuthKey[] }) {
         <>
             <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                    <thead className="border-b border-sidebar-border/70 text-muted-foreground dark:border-sidebar-border">
+                    <thead className="border-b border-border/70 bg-muted/40 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                         <tr>
                             {[
                                 'Key',
@@ -98,7 +98,7 @@ export function PreAuthKeysTable({ keys }: { keys: PreAuthKey[] }) {
                         {keys.map((key) => (
                             <tr
                                 key={key.id}
-                                className="border-b border-sidebar-border/70 last:border-0 dark:border-sidebar-border"
+                                className="border-b border-border/60 transition-colors last:border-0 hover:bg-accent/40"
                             >
                                 <td className="px-3 py-2">
                                     <PreAuthKeyValue preAuthKey={key} />

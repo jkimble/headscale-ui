@@ -39,7 +39,7 @@ export function PolicyHistory({ policy, versions, onRestore }: Props) {
                     return (
                         <li
                             key={version.id}
-                            className="grid gap-3 rounded-xl border border-sidebar-border/70 p-3 dark:border-sidebar-border"
+                            className="grid gap-3 rounded-xl border border-border/70 bg-card p-3 surface-raised"
                         >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div className="min-w-0">

@@ -80,7 +80,7 @@ export function BulkActionsBar({ nodes, tagCatalog, onClear }: Props) {
     };
 
     return (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-sidebar-border/70 bg-muted/40 px-3 py-2 text-sm dark:border-sidebar-border">
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border/70 bg-muted/40 px-3 py-2 text-sm">
             <span className="font-medium">{count} selected</span>
 
             <DropdownMenu>

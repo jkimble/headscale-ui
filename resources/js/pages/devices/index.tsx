@@ -37,9 +37,9 @@ export default function DevicesIndex({
     return (
         <>
             <Head title="Devices" />
-            <div className="flex h-[calc(100svh-6rem)] flex-col gap-4 p-4">
+            <div className="flex h-[calc(100svh-6rem)] flex-col gap-4 p-4 md:p-6">
                 <div className="flex items-baseline justify-between gap-4">
-                    <h1 className="text-lg font-semibold">Devices</h1>
+                    <h1 className="text-2xl font-semibold">Devices</h1>
                     {nodes && (
                         <p className="text-xs text-muted-foreground">
                             {lastUpdateFailed
@@ -59,7 +59,7 @@ export default function DevicesIndex({
                 {nodes ? (
                     <DevicesTable nodes={nodes} tagCatalog={tagCatalog} />
                 ) : lastUpdateFailed ? (
-                    <p className="text-sm text-destructive">
+                    <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
                         Could not load devices from headscale. The status at the
                         top of the page has the reason.
                     </p>

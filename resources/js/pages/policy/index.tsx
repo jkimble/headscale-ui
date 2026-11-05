@@ -33,7 +33,7 @@ export default function PolicyIndex({ policy, analysis, versions }: Props) {
                         versions={versions}
                     />
                 ) : lastUpdateFailed ? (
-                    <p className="text-sm text-destructive">
+                    <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
                         Could not load the policy from headscale. The status at
                         the top of the page has the reason.
                     </p>

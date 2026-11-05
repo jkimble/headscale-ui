@@ -67,7 +67,7 @@ export function AccessMatrix({ matrix }: Props) {
                 nodes aren&apos;t shown here, but the Rules tab lists them.
             </p>
 
-            <div className="overflow-x-auto rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+            <div className="overflow-x-auto rounded-xl border border-border/70 bg-card surface-raised">
                 <table className="w-full border-collapse text-sm">
                     <thead>
                         <tr>
@@ -78,7 +78,7 @@ export function AccessMatrix({ matrix }: Props) {
                                 <th
                                     key={node.id}
                                     scope="col"
-                                    className="p-2 text-left font-medium whitespace-nowrap"
+                                    className="px-3 py-2.5 text-left font-semibold whitespace-nowrap"
                                 >
                                     {node.name}
                                 </th>
@@ -89,7 +89,7 @@ export function AccessMatrix({ matrix }: Props) {
                         {matrix.nodes.map((source) => (
                             <tr
                                 key={source.id}
-                                className="border-t border-sidebar-border/70 dark:border-sidebar-border"
+                                className="border-t border-border/70"
                             >
                                 <th
                                     scope="row"

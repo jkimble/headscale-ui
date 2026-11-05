@@ -37,7 +37,7 @@ export default function UsersShow({ user, devices, preAuthKeys }: Props) {
     return (
         <>
             <Head title={user.name} />
-            <div className="flex flex-col gap-4 p-4">
+            <div className="flex flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="grid gap-1">
                         <span className="flex items-center gap-2 text-xl font-semibold">

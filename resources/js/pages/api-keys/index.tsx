@@ -21,10 +21,10 @@ export default function ApiKeysIndex({ apiKeys, inUsePrefix }: Props) {
     return (
         <>
             <Head title="API keys" />
-            <div className="flex flex-col gap-4 p-4">
+            <div className="flex flex-col gap-6 p-4 md:p-6">
                 <div className="flex items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-lg font-semibold">API keys</h1>
+                        <h1 className="text-2xl font-semibold">API keys</h1>
                         <p className="text-sm text-muted-foreground">
                             Each key has full admin access to headscale.
                         </p>
@@ -33,7 +33,7 @@ export default function ApiKeysIndex({ apiKeys, inUsePrefix }: Props) {
                 </div>
 
                 {apiKeys ? (
-                    <div className="rounded-xl border border-sidebar-border/70 p-2 dark:border-sidebar-border">
+                    <div className="rounded-xl border border-border/70 bg-card p-2 surface-raised">
                         <TooltipProvider>
                             <ApiKeysTable
                                 keys={apiKeys}
@@ -42,7 +42,7 @@ export default function ApiKeysIndex({ apiKeys, inUsePrefix }: Props) {
                         </TooltipProvider>
                     </div>
                 ) : lastUpdateFailed ? (
-                    <p className="text-sm text-destructive">
+                    <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
                         Could not load API keys from headscale. The status at
                         the top of the page has the reason.
                     </p>

@@ -106,7 +106,7 @@ export default function DevicesShow({ node, tagCatalog }: Props) {
     return (
         <>
             <Head title={name} />
-            <div className="flex flex-col gap-4 p-4">
+            <div className="flex flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="grid gap-1">
                         <RenameDevice key={name} nodeId={node.id} name={name} />

@@ -42,7 +42,7 @@ export function PolicyDiff({ original, modified }: Props) {
         <div
             ref={container}
             data-test="policy-diff"
-            className="overflow-hidden rounded-lg border border-sidebar-border/70 dark:border-sidebar-border [&_.cm-editor]:max-h-[50vh] [&_.cm-scroller]:overflow-auto"
+            className="overflow-hidden rounded-lg border border-border/70 [&_.cm-editor]:max-h-[50vh] [&_.cm-scroller]:overflow-auto"
         />
     );
 }
