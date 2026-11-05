@@ -2,6 +2,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { useBackgroundPoll } from '@/hooks/use-background-poll';
 import type { LucideIcon } from 'lucide-react';
 import {
+    CheckCircle2,
     Clock,
     KeyRound,
     MonitorOff,
@@ -128,14 +129,18 @@ function Tiles({ tiles }: { tiles: Tile[] }) {
                 <Link
                     key={label}
                     href={href}
-                    className="grid gap-1 rounded-xl border border-sidebar-border/70 p-4 transition-colors hover:bg-accent dark:border-sidebar-border"
+                    className="group relative flex flex-col justify-between gap-5 overflow-hidden rounded-xl border border-border/70 bg-card p-4 surface-raised transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-overlay focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
                 >
-                    <span className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Icon className="size-4" />
-                        {label}
+                    <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/18">
+                        <Icon className="size-4.5" />
                     </span>
-                    <span className="text-2xl font-semibold tabular-nums">
-                        {value}
+                    <span className="flex flex-col gap-0.5">
+                        <span className="text-3xl leading-none font-semibold tabular-nums">
+                            {value}
+                        </span>
+                        <span className="text-sm text-muted-foreground">
+                            {label}
+                        </span>
                     </span>
                 </Link>
             ))}
@@ -145,7 +150,7 @@ function Tiles({ tiles }: { tiles: Tile[] }) {
 
 function AttentionRow({ item }: { item: AttentionItem }) {
     return (
-        <li className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 text-sm">
+        <li className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-b border-border/50 py-2 text-sm last:border-0 last:pb-0">
             <span className="min-w-0 font-medium break-all">{item.title}</span>
             <span className="flex flex-wrap items-baseline gap-x-2 text-muted-foreground">
                 {item.detail && <span>{item.detail}</span>}
@@ -165,9 +170,12 @@ function Attention({ items }: { items: AttentionItem[] }) {
 
     if (groups.length === 0) {
         return (
-            <p className="text-sm text-muted-foreground">
+            <div className="flex items-center gap-3 rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">
+                <span className="flex size-9 items-center justify-center rounded-lg bg-success/12 text-success">
+                    <CheckCircle2 className="size-4.5" />
+                </span>
                 Nothing needs attention.
-            </p>
+            </div>
         );
     }
 
@@ -177,16 +185,19 @@ function Attention({ items }: { items: AttentionItem[] }) {
                 {groups.map((group) => (
                     <section
                         key={group.kind}
-                        className="grid gap-2 rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border"
+                        className="grid gap-1 overflow-hidden rounded-xl border border-border/70 bg-card p-4 surface-raised"
                     >
                         <Link
                             href={group.href}
-                            className="flex items-center gap-2 text-sm font-medium underline-offset-4 hover:underline"
+                            className="group flex items-center gap-2 text-sm font-medium transition-colors hover:text-primary"
                         >
-                            <Clock className="size-4 text-muted-foreground" />
-                            {group.title} ({group.items.length})
+                            <Clock className="size-4 text-muted-foreground transition-colors group-hover:text-primary" />
+                            {group.title}
+                            <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-primary/10 px-1.5 text-xs font-semibold text-primary tabular-nums">
+                                {group.items.length}
+                            </span>
                         </Link>
-                        <ul className="grid gap-1">
+                        <ul className="grid">
                             {group.items.map((item) => (
                                 <AttentionRow
                                     key={`${item.targetId}-${item.detail}`}
@@ -212,26 +223,31 @@ export default function Dashboard({ overview }: Props) {
     return (
         <>
             <Head title="Dashboard" />
-            <div className="flex flex-col gap-6 p-4">
-                <h1 className="text-lg font-semibold">Dashboard</h1>
+            <div className="flex flex-col gap-8 p-4 md:p-6">
+                <h1 className="text-2xl font-semibold">Dashboard</h1>
 
                 {overview ? (
                     <>
                         <Tiles tiles={buildTiles(overview.counts)} />
                         <section className="grid gap-3">
-                            <h2 className="font-medium">Needs attention</h2>
+                            <h2 className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
+                                Needs attention
+                            </h2>
                             <Attention items={overview.attention} />
                         </section>
                     </>
                 ) : lastUpdateFailed ? (
-                    <p className="text-sm text-destructive">
+                    <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
                         Could not load the overview from headscale. The status
                         at the top of the page has the reason.
                     </p>
                 ) : (
                     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                         {Array.from({ length: 8 }, (_, index) => (
-                            <Skeleton key={index} className="h-24 w-full" />
+                            <Skeleton
+                                key={index}
+                                className="h-28 w-full rounded-xl"
+                            />
                         ))}
                     </div>
                 )}
