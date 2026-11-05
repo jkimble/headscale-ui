@@ -102,6 +102,7 @@ Bulk actions need a queue worker. `composer dev` starts one for you. If you serv
 - **Homepage widget:** `GET /api/summary` provides counts for gethomepage
 - **Expiry digest:** a daily email of devices and keys about to expire
 - **Mail settings:** choose the mail server and digest recipient in the app, and send a test email
+- **Doctor:** `php artisan headscale:doctor` checks a deployment and says what to fix
 - **Keyboard shortcuts:** `/` to search, and `g` then `d`, `u` or `p` for Devices, Users or Policy
 
 ## Security model
@@ -201,6 +202,18 @@ docker compose up -d
 ```
 
 ### Check the deployment
+
+Start with the doctor, which checks everything the app needs from inside the container:
+
+```bash
+docker compose exec app php artisan headscale:doctor
+```
+
+It reports the app's own settings, whether your headscale server answers, whether the server still knows the API key and when it expires, how many devices and users it can see, where your policy is kept, the queue, the scheduler and the mail server. Each line is `OK`, `WARN` or `FAIL`, and the command exits non-zero only on a failure, so it works in a health script. Add `--mail-to=you@example.com` to send a test email as well.
+
+The report names the API key only by the public prefix headscale itself shows, so it is safe to paste into an issue.
+
+Then check the parts the app can't see:
 
 1. `curl -f http://<host>:3001/up` returns 200.
 2. `docker compose ps` shows all three containers running, and `app` healthy.
