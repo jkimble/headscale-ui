@@ -220,7 +220,15 @@ docker compose exec app curl -sS -o /dev/null -w '%{http_code}' <url>/health
 
 You can skip the repo and the build on your server by pulling a prebuilt image from GitHub's registry, GHCR. The code doesn't need to be on GitHub. Images start out private, and each one is built for both x86 and ARM servers.
 
-On your own machine, create a GitHub token (classic) with the `write:packages` scope, then log in and publish. Paste the token when asked, and keep it out of your repo and `.env`:
+If the code is on GitHub, pushing a version tag publishes the image for you. Raise the number in `VERSION` following [semantic versioning](https://semver.org), commit it, then push the matching tag:
+
+```bash
+git tag -a v0.4.0 -m "Release 0.4.0" && git push github v0.4.0
+```
+
+`.github/workflows/release.yml` builds both architectures and pushes `0.4.0` and `latest`. It needs no secrets, and it stops if the tag and `VERSION` disagree.
+
+To publish from your own machine instead, create a GitHub token (classic) with the `write:packages` scope, then log in and run `release.sh`. Paste the token when asked, and keep it out of your repo and `.env`:
 
 ```bash
 docker login ghcr.io -u <github-username>
@@ -246,7 +254,7 @@ docker compose -f compose.registry.yml up -d
 docker compose -f compose.registry.yml exec app php artisan headscale:admin you@example.com
 ```
 
-To release a new version, raise the number in `VERSION` following [semantic versioning](https://semver.org), commit it and run `release.sh` again. To update or roll back the server, change the version in `HEADSCALE_UI_IMAGE` and run:
+To update or roll back the server, change the version in `HEADSCALE_UI_IMAGE` and run:
 
 ```bash
 docker compose -f compose.registry.yml pull
