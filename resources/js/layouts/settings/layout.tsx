@@ -47,7 +47,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
         <div className="p-4 md:p-6">
             <Heading
                 title="Settings"
-                description="Manage your profile and account settings"
+                description="Your login and appearance, and how this app reaches headscale and sends mail"
             />
 
             <div className="flex flex-col lg:flex-row lg:space-x-12">
