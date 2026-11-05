@@ -30,8 +30,8 @@ export function RelativeTime({ timestamp, className }: Props) {
 const expiryClasses: Record<App.Enums.NodeExpiryStatus, string> = {
     never: '',
     active: '',
-    'expiring-soon': 'text-amber-600 dark:text-amber-400',
-    expired: 'text-red-600 dark:text-red-400',
+    'expiring-soon': 'text-warning',
+    expired: 'text-destructive',
 };
 
 export function ExpiryTime({

@@ -10,7 +10,9 @@ export function OnlineDot({ online }: { online: boolean }) {
             <span
                 className={cn(
                     'size-2 rounded-full',
-                    online ? 'bg-emerald-500' : 'bg-neutral-400',
+                    online
+                        ? 'bg-success ring-2 ring-success/25'
+                        : 'bg-muted-foreground/40',
                 )}
             />
             {online ? 'Online' : 'Offline'}
@@ -28,7 +30,7 @@ export function RoleBadges({ node }: { node: Node }) {
             {node.pendingRoutes.length > 0 && (
                 <Badge
                     variant="outline"
-                    className="border-amber-500/50 text-amber-600 dark:text-amber-400"
+                    className="border-warning/50 bg-warning/10 text-warning"
                 >
                     {node.pendingRoutes.length} pending
                 </Badge>

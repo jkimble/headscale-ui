@@ -132,7 +132,7 @@ export function PolicyWorkspace({ policy, analysis, versions }: Props) {
     return (
         <div className="flex flex-col gap-4">
             <div>
-                <h1 className="text-lg font-semibold">Policy</h1>
+                <h1 className="text-2xl font-semibold">Policy</h1>
                 <p className="text-sm text-muted-foreground">
                     {policy.updatedAt && policy.status === 'stored' ? (
                         <span title={formatAbsolute(policy.updatedAt)}>

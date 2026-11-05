@@ -15,9 +15,18 @@ const stateDisplay: Record<
     App.Enums.HeadscaleHealthState,
     { label: string; dotClassName: string }
 > = {
-    healthy: { label: 'Healthy', dotClassName: 'bg-emerald-500' },
-    degraded: { label: 'Degraded', dotClassName: 'bg-amber-500' },
-    unreachable: { label: 'Unreachable', dotClassName: 'bg-red-500' },
+    healthy: {
+        label: 'Healthy',
+        dotClassName: 'bg-success ring-2 ring-success/25',
+    },
+    degraded: {
+        label: 'Degraded',
+        dotClassName: 'bg-warning ring-2 ring-warning/25',
+    },
+    unreachable: {
+        label: 'Unreachable',
+        dotClassName: 'bg-destructive ring-2 ring-destructive/25',
+    },
 };
 
 export function HeadscaleStatusPill() {

@@ -64,7 +64,7 @@ export function RouteApproval({ node }: { node: App.Data.Headscale.NodeData }) {
         >
             {advertisedExitRoutes.length > 0 && (
                 <div className="grid gap-2">
-                    <h3 className="text-sm font-medium">Exit node</h3>
+                    <h3 className="text-sm font-semibold">Exit node</h3>
                     <div className="flex items-center gap-2">
                         <Checkbox
                             id="exit-node"
@@ -83,7 +83,7 @@ export function RouteApproval({ node }: { node: App.Data.Headscale.NodeData }) {
 
             {subnetRoutes.length > 0 && (
                 <div className="grid gap-2">
-                    <h3 className="text-sm font-medium">Subnet routes</h3>
+                    <h3 className="text-sm font-semibold">Subnet routes</h3>
                     {subnetRoutes.map((route) => (
                         <div key={route} className="flex items-center gap-2">
                             <Checkbox

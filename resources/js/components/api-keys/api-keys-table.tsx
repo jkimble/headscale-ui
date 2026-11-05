@@ -82,12 +82,12 @@ export function ApiKeysTable({ keys, inUsePrefix }: Props) {
 
             <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                    <thead className="border-b border-sidebar-border/70 text-muted-foreground dark:border-sidebar-border">
+                    <thead className="border-b border-border/70 bg-muted/40 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                         <tr>
                             {headings.map((heading) => (
                                 <th
                                     key={heading}
-                                    className="p-2 font-medium whitespace-nowrap"
+                                    className="px-3 py-2.5 font-semibold whitespace-nowrap"
                                 >
                                     {heading}
                                 </th>
@@ -102,9 +102,9 @@ export function ApiKeysTable({ keys, inUsePrefix }: Props) {
                             return (
                                 <tr
                                     key={key.id}
-                                    className="border-b border-sidebar-border/70 last:border-0 dark:border-sidebar-border"
+                                    className="border-b border-border/60 transition-colors last:border-0 hover:bg-accent/40"
                                 >
-                                    <td className="p-2 whitespace-nowrap">
+                                    <td className="px-3 py-2.5 whitespace-nowrap">
                                         <span className="flex items-center gap-2">
                                             <code className="font-mono text-xs">
                                                 {key.prefix}
@@ -116,7 +116,7 @@ export function ApiKeysTable({ keys, inUsePrefix }: Props) {
                                             )}
                                         </span>
                                     </td>
-                                    <td className="p-2 whitespace-nowrap">
+                                    <td className="px-3 py-2.5 whitespace-nowrap">
                                         {key.createdAt ? (
                                             <RelativeTime
                                                 timestamp={key.createdAt}
@@ -125,7 +125,7 @@ export function ApiKeysTable({ keys, inUsePrefix }: Props) {
                                             '—'
                                         )}
                                     </td>
-                                    <td className="p-2 whitespace-nowrap">
+                                    <td className="px-3 py-2.5 whitespace-nowrap">
                                         {key.lastSeen ? (
                                             <RelativeTime
                                                 timestamp={key.lastSeen}
@@ -136,13 +136,13 @@ export function ApiKeysTable({ keys, inUsePrefix }: Props) {
                                             </span>
                                         )}
                                     </td>
-                                    <td className="p-2 whitespace-nowrap">
+                                    <td className="px-3 py-2.5 whitespace-nowrap">
                                         <ExpiryTime
                                             expiry={key.expiration}
                                             status={key.expiryStatus}
                                         />
                                     </td>
-                                    <td className="p-2 whitespace-nowrap">
+                                    <td className="px-3 py-2.5 whitespace-nowrap">
                                         {!isInUse && (
                                             <span className="flex justify-end gap-2">
                                                 {!isExpired && (

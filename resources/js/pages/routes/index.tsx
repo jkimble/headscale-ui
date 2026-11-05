@@ -39,9 +39,9 @@ export default function RoutesIndex({ overview, bulkOperation }: Props) {
     return (
         <>
             <Head title="Routes" />
-            <div className="flex flex-col gap-4 p-4">
+            <div className="flex flex-col gap-6 p-4 md:p-6">
                 <div className="flex items-baseline justify-between gap-4">
-                    <h1 className="text-lg font-semibold">Routes</h1>
+                    <h1 className="text-2xl font-semibold">Routes</h1>
                     {overview && lastUpdateFailed && (
                         <p className="text-xs text-muted-foreground">
                             Could not refresh. Showing the last list.
@@ -59,7 +59,7 @@ export default function RoutesIndex({ overview, bulkOperation }: Props) {
                 <div
                     role="tablist"
                     aria-label="Route views"
-                    className="flex gap-1 border-b border-sidebar-border/70 dark:border-sidebar-border"
+                    className="flex gap-1 border-b border-border/70"
                 >
                     {tabs.map(({ id, label, count }) => (
                         <button
@@ -97,7 +97,7 @@ export default function RoutesIndex({ overview, bulkOperation }: Props) {
                         )}
                     </div>
                 ) : lastUpdateFailed ? (
-                    <p className="text-sm text-destructive">
+                    <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
                         Could not load routes from headscale. The status at the
                         top of the page has the reason.
                     </p>

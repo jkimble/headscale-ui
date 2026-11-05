@@ -36,9 +36,9 @@ export default function ActivityIndex({ activity }: Props) {
     return (
         <>
             <Head title="Activity" />
-            <div className="flex flex-col gap-4 p-4">
+            <div className="flex flex-col gap-6 p-4 md:p-6">
                 <div>
-                    <h1 className="text-lg font-semibold">Activity</h1>
+                    <h1 className="text-2xl font-semibold">Activity</h1>
                     <p className="text-sm text-muted-foreground">
                         This covers only what was done through this app.
                         Headscale has no audit log, so changes made with its CLI
@@ -53,7 +53,7 @@ export default function ActivityIndex({ activity }: Props) {
                     />
                 ) : (
                     <TooltipProvider>
-                        <ul className="divide-y divide-sidebar-border/70 rounded-xl border border-sidebar-border/70 dark:divide-sidebar-border dark:border-sidebar-border">
+                        <ul className="divide-y divide-border/70 rounded-xl border border-border/70 bg-card surface-raised">
                             {activity.data.map((entry) => (
                                 <li
                                     key={entry.id}

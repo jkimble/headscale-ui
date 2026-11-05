@@ -24,7 +24,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 function Item({ children }: { children: ReactNode }) {
     return (
-        <li className="grid gap-2 rounded-xl border border-sidebar-border/70 p-3 dark:border-sidebar-border">
+        <li className="grid gap-2 rounded-xl border border-border/70 bg-card p-3 surface-raised">
             {children}
         </li>
     );

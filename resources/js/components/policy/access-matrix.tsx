@@ -67,18 +67,18 @@ export function AccessMatrix({ matrix }: Props) {
                 nodes aren&apos;t shown here, but the Rules tab lists them.
             </p>
 
-            <div className="overflow-x-auto rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+            <div className="overflow-x-auto rounded-xl border border-border/70 bg-card surface-raised">
                 <table className="w-full border-collapse text-sm">
-                    <thead>
+                    <thead className="bg-muted/40 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                         <tr>
-                            <th className="sticky left-0 z-10 bg-background p-2 text-left text-xs font-medium text-muted-foreground">
+                            <th className="sticky left-0 z-10 bg-muted/40 px-3 py-2.5 text-left font-semibold">
                                 From ↓ To →
                             </th>
                             {matrix.nodes.map((node) => (
                                 <th
                                     key={node.id}
                                     scope="col"
-                                    className="p-2 text-left font-medium whitespace-nowrap"
+                                    className="px-3 py-2.5 text-left font-semibold whitespace-nowrap"
                                 >
                                     {node.name}
                                 </th>
@@ -89,11 +89,11 @@ export function AccessMatrix({ matrix }: Props) {
                         {matrix.nodes.map((source) => (
                             <tr
                                 key={source.id}
-                                className="border-t border-sidebar-border/70 dark:border-sidebar-border"
+                                className="border-t border-border/60"
                             >
                                 <th
                                     scope="row"
-                                    className="sticky left-0 z-10 bg-background p-2 text-left font-medium whitespace-nowrap"
+                                    className="sticky left-0 z-10 bg-card px-3 py-2.5 text-left font-medium whitespace-nowrap"
                                 >
                                     {source.name}
                                     <span className="block text-xs font-normal text-muted-foreground">
@@ -110,7 +110,7 @@ export function AccessMatrix({ matrix }: Props) {
                                         return (
                                             <td
                                                 key={destination.id}
-                                                className="bg-muted/50 p-1"
+                                                className="bg-muted/40 p-1"
                                             />
                                         );
                                     }
@@ -143,7 +143,7 @@ export function AccessMatrix({ matrix }: Props) {
                                                 className={cn(
                                                     'w-full min-w-16 rounded-md px-2 py-1 text-left whitespace-nowrap',
                                                     cell
-                                                        ? 'bg-accent font-medium'
+                                                        ? 'bg-primary/12 font-medium text-foreground'
                                                         : 'text-muted-foreground',
                                                     isSelected &&
                                                         'ring-2 ring-ring',

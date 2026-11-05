@@ -32,10 +32,12 @@ export default function PreAuthKeysIndex({
     return (
         <>
             <Head title="Pre-auth keys" />
-            <div className="flex flex-col gap-4 p-4">
+            <div className="flex flex-col gap-6 p-4 md:p-6">
                 <div className="flex items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-lg font-semibold">Pre-auth keys</h1>
+                        <h1 className="text-2xl font-semibold">
+                            Pre-auth keys
+                        </h1>
                         <p className="text-sm text-muted-foreground">
                             Headscale masks keys after creation, so only a key's
                             prefix is listed here.
@@ -49,11 +51,11 @@ export default function PreAuthKeysIndex({
                 </div>
 
                 {preAuthKeys ? (
-                    <div className="rounded-xl border border-sidebar-border/70 p-2 dark:border-sidebar-border">
+                    <div className="rounded-xl border border-border/70 bg-card p-2 surface-raised">
                         <PreAuthKeysTable keys={preAuthKeys} />
                     </div>
                 ) : lastUpdateFailed ? (
-                    <p className="text-sm text-destructive">
+                    <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
                         Could not load pre-auth keys from headscale. The status
                         at the top of the page has the reason.
                     </p>

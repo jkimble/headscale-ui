@@ -117,7 +117,7 @@ export function PolicyEditor({ value, readOnly, problem, onChange }: Props) {
         <div
             ref={container}
             data-test="policy-editor"
-            className="overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border [&_.cm-editor]:max-h-[65vh] [&_.cm-editor]:min-h-64 [&_.cm-scroller]:overflow-auto"
+            className="overflow-hidden rounded-xl border border-border/70 bg-card surface-raised [&_.cm-editor]:max-h-[65vh] [&_.cm-editor]:min-h-64 [&_.cm-scroller]:overflow-auto"
         />
     );
 }

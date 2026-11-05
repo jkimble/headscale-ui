@@ -410,9 +410,9 @@ export function DevicesTable({ nodes, tagCatalog }: Props) {
                 />
             )}
 
-            <div className="min-h-0 flex-1 overflow-auto rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+            <div className="min-h-0 flex-1 overflow-auto rounded-xl border border-border/70 bg-card surface-raised">
                 <table className="w-full text-left text-sm">
-                    <thead className="sticky top-0 z-10 bg-background text-muted-foreground shadow-[inset_0_-1px_0_var(--sidebar-border)]">
+                    <thead className="sticky top-0 z-10 bg-card text-xs font-semibold tracking-wider text-muted-foreground uppercase shadow-[inset_0_-1px_0_var(--border)]">
                         {table.getHeaderGroups().map((headerGroup) => (
                             <tr key={headerGroup.id}>
                                 {headerGroup.headers.map((header) => {
@@ -465,7 +465,7 @@ export function DevicesTable({ nodes, tagCatalog }: Props) {
                                 data-state={
                                     row.getIsSelected() ? 'selected' : undefined
                                 }
-                                className="border-b border-sidebar-border/70 last:border-0 data-[state=selected]:bg-muted/50 dark:border-sidebar-border"
+                                className="border-b border-border/60 transition-colors last:border-0 hover:bg-accent/40 data-[state=selected]:bg-accent/60"
                             >
                                 {row.getVisibleCells().map((cell) => (
                                     <td

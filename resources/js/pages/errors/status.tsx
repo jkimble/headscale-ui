@@ -38,7 +38,7 @@ export default function StatusError({ status }: Props) {
             <Head title={title} />
             <div className="flex min-h-svh flex-col items-center justify-center gap-3 bg-background p-8 text-center">
                 <p className="text-sm text-muted-foreground">{status}</p>
-                <h1 className="text-lg font-semibold">{title}</h1>
+                <h1 className="text-2xl font-semibold">{title}</h1>
                 <p className="max-w-md text-sm text-muted-foreground">
                     {description}
                 </p>

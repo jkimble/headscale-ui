@@ -30,7 +30,7 @@ function RegisterForm({ users }: Props) {
 
     return (
         <form
-            className="grid gap-4 rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border"
+            className="grid gap-4 rounded-xl border border-border/70 bg-card p-4 surface-raised"
             onSubmit={(event) => {
                 event.preventDefault();
                 form.post(RegisterDeviceController.register().url, {
@@ -40,7 +40,7 @@ function RegisterForm({ users }: Props) {
             }}
         >
             <div className="grid gap-1">
-                <h2 className="font-medium">Register a device</h2>
+                <h2 className="font-semibold">Register a device</h2>
                 <p className="text-sm text-muted-foreground">
                     Headscale can&apos;t list devices that are waiting, so this
                     starts on the device. Run{' '}
@@ -118,11 +118,11 @@ function DecisionForm() {
 
     return (
         <form
-            className="grid gap-4 rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border"
+            className="grid gap-4 rounded-xl border border-border/70 bg-card p-4 surface-raised"
             onSubmit={(event) => event.preventDefault()}
         >
             <div className="grid gap-1">
-                <h2 className="font-medium">Approve or reject a request</h2>
+                <h2 className="font-semibold">Approve or reject a request</h2>
                 <p className="text-sm text-muted-foreground">
                     Some requests only need a yes or no, such as a Tailscale SSH
                     connection under a rule with the <Code>check</Code> action.
@@ -170,8 +170,8 @@ export default function RegisterDeviceIndex({ users }: Props) {
     return (
         <>
             <Head title="Register a device" />
-            <div className="flex max-w-3xl flex-col gap-4 p-4">
-                <h1 className="text-lg font-semibold">Register a device</h1>
+            <div className="flex max-w-3xl flex-col gap-6 p-4 md:p-6">
+                <h1 className="text-2xl font-semibold">Register a device</h1>
                 <RegisterForm users={users} />
                 <DecisionForm />
             </div>

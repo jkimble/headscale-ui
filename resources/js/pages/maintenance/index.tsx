@@ -34,8 +34,8 @@ function Panel({
     children: React.ReactNode;
 }) {
     return (
-        <section className="grid gap-3 rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
-            <h2 className="font-medium">{title}</h2>
+        <section className="grid gap-3 rounded-xl border border-border/70 bg-card p-4 surface-raised">
+            <h2 className="font-semibold">{title}</h2>
             {children}
         </section>
     );
@@ -161,8 +161,8 @@ export default function MaintenanceIndex({
     return (
         <>
             <Head title="Maintenance" />
-            <div className="flex max-w-3xl flex-col gap-4 p-4">
-                <h1 className="text-lg font-semibold">Maintenance</h1>
+            <div className="flex max-w-3xl flex-col gap-6 p-4 md:p-6">
+                <h1 className="text-2xl font-semibold">Maintenance</h1>
 
                 <Panel title="Server health">
                     {status ? (

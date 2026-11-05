@@ -28,16 +28,16 @@ export default function UsersIndex({ users }: Props) {
     return (
         <>
             <Head title="Users" />
-            <div className="flex flex-col gap-4 p-4">
+            <div className="flex flex-col gap-6 p-4 md:p-6">
                 <div className="flex items-center justify-between gap-4">
-                    <h1 className="text-lg font-semibold">Users</h1>
+                    <h1 className="text-2xl font-semibold">Users</h1>
                     <CreateUserDialog />
                 </div>
 
                 {users ? (
-                    <div className="overflow-x-auto rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+                    <div className="overflow-x-auto rounded-xl border border-border/70 bg-card surface-raised">
                         <table className="w-full text-left text-sm">
-                            <thead className="border-b border-sidebar-border/70 text-muted-foreground dark:border-sidebar-border">
+                            <thead className="border-b border-border/70 bg-muted/40 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                                 <tr>
                                     {[
                                         'Name',
@@ -69,7 +69,7 @@ export default function UsersIndex({ users }: Props) {
                                     }) => (
                                         <tr
                                             key={user.id}
-                                            className="border-b border-sidebar-border/70 last:border-0 dark:border-sidebar-border"
+                                            className="border-b border-border/60 transition-colors last:border-0 hover:bg-accent/40"
                                         >
                                             <td className="px-3 py-2">
                                                 <Link
@@ -151,7 +151,7 @@ export default function UsersIndex({ users }: Props) {
                         )}
                     </div>
                 ) : lastUpdateFailed ? (
-                    <p className="text-sm text-destructive">
+                    <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
                         Could not load users from headscale. The status at the
                         top of the page has the reason.
                     </p>
