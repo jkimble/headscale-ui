@@ -33,7 +33,7 @@ function ExitSwitch({
         >
             <span
                 className={cn(
-                    'inline-block size-4 rounded-full bg-background transition-transform',
+                    'inline-block size-4 rounded-full bg-card shadow-raised transition-transform',
                     node.enabled ? 'translate-x-4.5' : 'translate-x-0.5',
                 )}
             />
