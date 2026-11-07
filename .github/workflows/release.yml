@@ -1,17 +1,14 @@
 name: release
 
-# Builds the image for x86 and ARM servers and pushes it to GHCR, so a release
-# doesn't depend on any one machine. Raise VERSION, commit it, then push the
-# matching tag:
-#
-#   git tag -a v1.2.3 -m "Release 1.2.3" && git push github v1.2.3
+# Builds the image for x86 and ARM servers and pushes it to GHCR. It only runs
+# when started by hand from the Actions tab, because Actions minutes cost money
+# and release.sh does the same build locally. Run it from a version tag, or
+# from a branch to publish whatever VERSION says.
 #
 # No secrets to set up: GITHUB_TOKEN can publish to this repository's packages.
 
 on:
-  push:
-    tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -33,7 +30,7 @@ jobs:
           version="$(tr -d '[:space:]' < VERSION)"
           tagged="${GITHUB_REF_NAME#v}"
 
-          if [[ "$version" != "$tagged" ]]; then
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$version" != "$tagged" ]]; then
               echo "Tag ${GITHUB_REF_NAME} doesn't match VERSION (${version}). Raise VERSION first." >&2
               exit 1
           fi

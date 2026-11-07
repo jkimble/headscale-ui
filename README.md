@@ -233,15 +233,7 @@ docker compose exec app curl -sS -o /dev/null -w '%{http_code}' <url>/health
 
 You can skip the repo and the build on your server by pulling a prebuilt image from GitHub's registry, GHCR. The code doesn't need to be on GitHub. Images start out private, and each one is built for both x86 and ARM servers.
 
-If the code is on GitHub, pushing a version tag publishes the image for you. Raise the number in `VERSION` following [semantic versioning](https://semver.org), commit it, then push the matching tag:
-
-```bash
-git tag -a v0.4.0 -m "Release 0.4.0" && git push github v0.4.0
-```
-
-`.github/workflows/release.yml` builds both architectures and pushes `0.4.0` and `latest`. It needs no secrets, and it stops if the tag and `VERSION` disagree.
-
-To publish from your own machine instead, create a GitHub token (classic) with the `write:packages` scope, then log in and run `release.sh`. Paste the token when asked, and keep it out of your repo and `.env`:
+To publish a release, raise the number in `VERSION` following [semantic versioning](https://semver.org) and commit it. Create a GitHub token (classic) with the `write:packages` scope, then log in and run `release.sh`, which builds both architectures, pushes the version and `latest`, and tags the commit. Paste the token when asked, and keep it out of your repo and `.env`:
 
 ```bash
 docker login ghcr.io -u <github-username>
@@ -250,6 +242,8 @@ docker login ghcr.io -u <github-username>
 ```bash
 GHCR_OWNER=<github-username> ./release.sh
 ```
+
+Then push the commit and the new tag. If the code is on GitHub, you can also build there instead: run the **release** workflow from the Actions tab, picking the version tag. It needs no secrets, but it uses paid Actions minutes, and pushing a tag doesn't start it.
 
 On your server, create a token with only `read:packages` and log in the same way. Then create a folder holding two files from this repo: `compose.registry.yml`, and `.env.example` saved as `.env`. Fill in `.env` as in [First run](#first-run), and add the image:
 
