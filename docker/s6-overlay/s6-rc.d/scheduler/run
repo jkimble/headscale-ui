@@ -1,0 +1,5 @@
+#!/bin/sh
+# The scheduler, which sends the daily digest and writes the weekly backup.
+# s6 restarts it if it stops.
+cd /app
+exec docker/with-prefix scheduler php artisan schedule:work

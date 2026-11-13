@@ -50,6 +50,8 @@ Open `http://<host>:3001`. If anything looks wrong, run `docker compose exec app
 
 **To update,** change the version in `HEADSCALE_UI_IMAGE`, or keep `latest`, then run `docker compose pull && docker compose up -d`. Edits to `.env` also need `docker compose up -d`; `restart` doesn't pick them up.
 
+**Running the processes separately:** one container runs the web server, the queue worker and the scheduler. If you'd rather split them, give a container a command and it runs only that: `php artisan octane:start --server=frankenphp --host=0.0.0.0 --port=8000`, `php artisan queue:work` or `php artisan schedule:work`. Run the scheduler only once, or the digest is sent twice.
+
 **Backups:** the app keeps its own data, like policy history and the activity log, in the `headscale-ui-db` volume, and copies it to `storage/backups` weekly. Run one now with `docker compose exec app php artisan headscale-ui:backup`. Back up `.env` yourself, because `APP_KEY` isn't in the backups.
 
 **Snap Docker:** if the containers keep restarting with `operation not permitted`, add `NO_NEW_PRIVILEGES=false` to `.env`.

@@ -1,0 +1,5 @@
+#!/bin/sh
+# The queue worker, which runs bulk actions. s6 restarts it if it stops, which
+# it does on its own every hour to free memory.
+cd /app
+exec docker/with-prefix queue php artisan queue:work --tries=3 --max-time=3600

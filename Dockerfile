@@ -19,10 +19,27 @@ RUN mkdir -p storage/logs storage/framework/views \
     && npm ci --no-audit --no-fund \
     && VITE_APP_NAME="Headscale UI" HEADSCALE_DRIVER=fake APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= npm run build
 
+# s6-overlay: the process supervisor, pinned by checksum. The noarch archive
+# holds its scripts and the other one the binaries for the server's CPU.
+FROM scratch AS s6-amd64
+ADD --checksum=sha256:e6befcc96a437a3831386ecfc51808c5d3e939dc5fe3c02ae9284599e8aa2408 \
+    https://github.com/just-containers/s6-overlay/releases/download/v3.2.3.2/s6-overlay-x86_64.tar.xz /s6-overlay-arch.tar.xz
+
+FROM scratch AS s6-arm64
+ADD --checksum=sha256:b17f17a82e7a515c682a91edaf2ffdabb73f891981b6c1fd712115693a2f8b4c \
+    https://github.com/just-containers/s6-overlay/releases/download/v3.2.3.2/s6-overlay-aarch64.tar.xz /s6-overlay-arch.tar.xz
+
+FROM s6-${TARGETARCH} AS s6
+ADD --checksum=sha256:5379750ed30a84bbd2e2dd74847ba6b5bd29cd0b2e3ea2ec58049b57eb2eda12 \
+    https://github.com/just-containers/s6-overlay/releases/download/v3.2.3.2/s6-overlay-noarch.tar.xz /s6-overlay-noarch.tar.xz
+
 # Runtime: Octane on FrankenPHP as a non-root user. No config is cached here,
 # because the environment isn't known until the container starts.
 FROM dunglas/frankenphp:php8.5-alpine AS runtime
 LABEL app=headscale-ui
+RUN --mount=from=s6,target=/s6 \
+    tar -C / -Jxpf /s6/s6-overlay-noarch.tar.xz \
+    && tar -C / -Jxpf /s6/s6-overlay-arch.tar.xz
 RUN install-php-extensions pcntl \
     && apk add --no-cache curl \
     && apk add --no-cache --virtual .setcap libcap-setcap \
@@ -38,14 +55,25 @@ RUN rm -rf public/hot .env \
     && cp vendor/laravel/octane/src/Commands/stubs/frankenphp-worker.php public/frankenphp-worker.php \
     && HEADSCALE_DRIVER=fake php artisan package:discover \
     && ln -s /app/storage/app/public public/storage \
-    && chown -R app:app data storage bootstrap/cache /data/caddy /config/caddy \
-    && chmod +x docker/entrypoint.sh
+    && cp -R docker/s6-overlay/. /etc/s6-overlay/ \
+    && chown -R app:app data storage bootstrap/cache /data/caddy /config/caddy /run \
+    && chmod +x docker/entrypoint.sh docker/with-prefix \
+        /etc/s6-overlay/s6-rc.d/*/run /etc/s6-overlay/s6-rc.d/web/finish
 ARG APP_VERSION=dev
 LABEL org.opencontainers.image.title=headscale-ui \
     org.opencontainers.image.version=$APP_VERSION
+# s6-overlay runs unprivileged, which is why /run belongs to the app user. It
+# passes the container's environment to the processes, stops the container if
+# one of them can't be started, logs only warnings, and waits one second for
+# stragglers at the end of a shutdown.
+ENV S6_KEEP_ENV=1 \
+    S6_BEHAVIOUR_IF_STAGE2_FAILS=2 \
+    S6_VERBOSITY=1 \
+    S6_KILL_GRACETIME=1000
 USER app
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD curl -fsS http://127.0.0.1:8000/up > /dev/null || exit 1
+# With no command, the container runs the web server, the queue worker and the
+# scheduler. Given a command, it runs only that.
 ENTRYPOINT ["/app/docker/entrypoint.sh"]
-CMD ["php", "artisan", "octane:start", "--server=frankenphp", "--host=0.0.0.0", "--port=8000", "--workers=2", "--max-requests=500"]
