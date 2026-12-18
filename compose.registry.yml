@@ -1,14 +1,16 @@
-# Runs a published image, with no repo or build on the server. Put this file
-# in a folder with a .env that sets HEADSCALE_UI_IMAGE, then run
-# "docker compose -f compose.registry.yml up -d".
+# Runs the published image, with no repo or build on the server. Put this file
+# in a folder with a .env, then run "docker compose up -d". To pin a version,
+# set HEADSCALE_UI_IMAGE in .env, like ghcr.io/jkimble/headscale-ui:0.5.0.
 name: headscale-ui
 
 services:
     # One container runs the web server, the queue worker and the scheduler.
     app:
-        image: ${HEADSCALE_UI_IMAGE:?Set HEADSCALE_UI_IMAGE in .env}
+        image: ${HEADSCALE_UI_IMAGE:-ghcr.io/jkimble/headscale-ui:latest}
         container_name: headscale-ui
         restart: unless-stopped
+        # The queue worker gets 7 seconds to finish a job, so allow a little more.
+        stop_grace_period: 10s
         env_file: .env
         environment:
             APP_ENV: production

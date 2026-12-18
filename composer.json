@@ -1,11 +1,12 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/react-starter-kit",
+    "name": "jkimble/headscale-ui",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "A web dashboard for headscale, the self-hosted Tailscale control server.",
     "keywords": [
-        "laravel",
-        "framework"
+        "headscale",
+        "tailscale",
+        "laravel"
     ],
     "license": "MIT",
     "require": {

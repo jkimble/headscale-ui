@@ -10,6 +10,8 @@ services:
                 app: headscale-ui
         container_name: headscale-ui
         restart: unless-stopped
+        # The queue worker gets 7 seconds to finish a job, so allow a little more.
+        stop_grace_period: 10s
         env_file: .env
         environment:
             APP_ENV: production

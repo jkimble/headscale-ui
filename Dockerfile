@@ -60,8 +60,19 @@ RUN rm -rf public/hot .env \
     && chmod +x docker/entrypoint.sh docker/with-prefix \
         /etc/s6-overlay/s6-rc.d/*/run /etc/s6-overlay/s6-rc.d/web/finish
 ARG APP_VERSION=dev
+ARG APP_REVISION=unknown
+ARG APP_CREATED=unknown
+# The source label links the package on GHCR to its GitHub repository. The
+# url, vendor and created labels replace the ones inherited from FrankenPHP.
 LABEL org.opencontainers.image.title=headscale-ui \
-    org.opencontainers.image.version=$APP_VERSION
+    org.opencontainers.image.description="A web dashboard for headscale, the self-hosted Tailscale control server" \
+    org.opencontainers.image.source=https://github.com/jkimble/headscale-ui \
+    org.opencontainers.image.url=https://github.com/jkimble/headscale-ui \
+    org.opencontainers.image.vendor=jkimble \
+    org.opencontainers.image.licenses=MIT \
+    org.opencontainers.image.version=$APP_VERSION \
+    org.opencontainers.image.revision=$APP_REVISION \
+    org.opencontainers.image.created=$APP_CREATED
 # s6-overlay runs unprivileged, which is why /run belongs to the app user. It
 # passes the container's environment to the processes, stops the container if
 # one of them can't be started, logs only warnings, and waits one second for

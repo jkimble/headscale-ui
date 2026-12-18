@@ -10,8 +10,8 @@ It's built for one admin on a private network. Keep it on your LAN or tailnet, n
 
 ```bash
 mkdir headscale-ui && cd headscale-ui
-curl -fsSLo docker-compose.yml https://raw.githubusercontent.com/<owner>/headscale-ui/master/compose.registry.yml
-curl -fsSLo .env https://raw.githubusercontent.com/<owner>/headscale-ui/master/.env.example
+curl -fsSLo docker-compose.yml https://raw.githubusercontent.com/jkimble/headscale-ui/master/compose.registry.yml
+curl -fsSLo .env https://raw.githubusercontent.com/jkimble/headscale-ui/master/.env.example
 ```
 
 2. Generate an app key. Set it once and never change it:
@@ -29,7 +29,6 @@ headscale apikeys create --expiration 90d
 4. Fill in `.env`:
 
 ```dotenv
-HEADSCALE_UI_IMAGE=ghcr.io/<owner>/headscale-ui:latest
 APP_KEY=base64:...
 APP_URL=http://<host>:3001
 HEADSCALE_DRIVER=http
@@ -48,7 +47,15 @@ Open `http://<host>:3001`. If anything looks wrong, run `docker compose exec app
 
 **To edit your policy in the app,** headscale must keep it in its database. Set `policy.mode: database` in headscale's `config.yaml` and restart headscale.
 
-**To update,** change the version in `HEADSCALE_UI_IMAGE`, or keep `latest`, then run `docker compose pull && docker compose up -d`. Edits to `.env` also need `docker compose up -d`; `restart` doesn't pick them up.
+**To update,** run `docker compose pull && docker compose up -d --remove-orphans`. The compose file uses `latest`; to pin a version, set `HEADSCALE_UI_IMAGE=ghcr.io/jkimble/headscale-ui:0.5.0` in `.env`. Edits to `.env` also need `docker compose up -d`; `restart` doesn't pick them up.
+
+**Upgrading from 0.4.0 or earlier:** download the compose file again before you update, then run the update command above:
+
+```bash
+curl -fsSLo docker-compose.yml https://raw.githubusercontent.com/jkimble/headscale-ui/master/compose.registry.yml
+```
+
+The old file has three services, and with the new image each of them would start its own queue worker and scheduler, so the digest would go out more than once. `--remove-orphans` removes the old `headscale-ui-queue` and `headscale-ui-scheduler` containers. Your `.env` and data volumes carry over. If `.env` pins an older version in `HEADSCALE_UI_IMAGE`, change it or remove the line.
 
 **Running the processes separately:** one container runs the web server, the queue worker and the scheduler. If you'd rather split them, give a container a command and it runs only that: `php artisan octane:start --server=frankenphp --host=0.0.0.0 --port=8000`, `php artisan queue:work` or `php artisan schedule:work`. Run the scheduler only once, or the digest is sent twice.
 
@@ -75,7 +82,7 @@ Open `http://<host>:3001`. If anything looks wrong, run `docker compose exec app
 You need PHP 8.4 or newer, Composer and Node 22.
 
 ```bash
-git clone https://github.com/<owner>/headscale-ui.git && cd headscale-ui
+git clone https://github.com/jkimble/headscale-ui.git && cd headscale-ui
 composer setup
 php artisan headscale:admin you@example.com
 composer dev
@@ -85,7 +92,7 @@ composer dev
 
 Run the linter, type checks and tests with `composer test`. Tests never touch a real server.
 
-**To release,** raise `VERSION` following [semantic versioning](https://semver.org) and commit it. Log in with `docker login ghcr.io` using a GitHub token with `write:packages`, then run `GHCR_OWNER=<owner> ./release.sh`. It builds for x86 and ARM, pushes the version and `latest` to GHCR, and tags the commit. Push the commit and tag afterwards. The **release** workflow in GitHub Actions can do the same build, but only when started by hand.
+**To release,** raise `VERSION` following [semantic versioning](https://semver.org) and commit it. Log in with `docker login ghcr.io` using a GitHub token with `write:packages`, then run `./release.sh`. It builds for x86 and ARM, pushes the version and `latest` to GHCR, and tags the commit. Push the commit and tag afterwards. The **release** workflow in GitHub Actions can do the same build, but only when started by hand.
 
 **To run your own build on a server,** clone the repo, fill in `.env`, and run `./deploy.sh`, which pulls, builds and restarts the stack.
 
