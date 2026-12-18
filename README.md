@@ -131,3 +131,7 @@ Headscale's API doesn't provide these, so the app leaves them out:
 - Moving a device to another user
 - A true test of whether one device can reach another, so the Access view is the app's own estimate
 - Changes made outside this app, since headscale keeps no audit log
+
+## License
+
+MIT. See [LICENSE](LICENSE).
