@@ -1,6 +1,6 @@
 # Runs the published image, with no repo or build on the server. Put this file
 # in a folder with a .env, then run "docker compose up -d". To pin a version,
-# set HEADSCALE_UI_IMAGE in .env, like ghcr.io/jkimble/headscale-ui:0.5.0.
+# set HEADSCALE_UI_IMAGE in .env, like ghcr.io/jkimble/headscale-ui:0.5.1.
 name: headscale-ui
 
 services:

@@ -295,9 +295,9 @@ class Doctor
         }
 
         $counts = implode(', ', [
-            Str::plural('device', $nodes, prependCount: true),
-            Str::plural('user', $users, prependCount: true),
-            Str::plural('pre-auth key', $keys, prependCount: true),
+            "{$nodes} ".Str::plural('device', $nodes),
+            "{$users} ".Str::plural('user', $users),
+            "{$keys} ".Str::plural('pre-auth key', $keys),
         ]);
 
         return [$nodes === 0 && $users === 0

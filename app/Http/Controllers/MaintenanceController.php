@@ -56,7 +56,7 @@ class MaintenanceController extends Controller
         $result = $this->recording(
             ActivityAction::IpsBackfilled,
             null,
-            fn (BackfillResultData $result): string => Str::plural('change', count($result->changes), prependCount: true),
+            fn (BackfillResultData $result): string => count($result->changes).' '.Str::plural('change', count($result->changes)),
             fn () => $this->headscale->backfillNodeIps(confirmed: true),
         );
 

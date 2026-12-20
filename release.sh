@@ -24,7 +24,9 @@ if git rev-parse --quiet --verify "refs/tags/v${version}" > /dev/null; then
     exit 1
 fi
 
-docker buildx build \
+# Buildx would record this clone's git remote in the published image, which can be a
+# private mirror. The labels already name the GitHub repo and the commit.
+BUILDX_GIT_INFO=0 docker buildx build \
     --platform linux/amd64,linux/arm64 \
     --build-arg "APP_VERSION=${version}" \
     --build-arg "APP_REVISION=$(git rev-parse HEAD)" \

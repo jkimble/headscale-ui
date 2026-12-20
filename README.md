@@ -36,7 +36,7 @@ Open `http://<host>:3001`. If anything looks wrong, run `docker compose exec app
 
 **To edit your policy in the app,** headscale must keep it in its database. Set `policy.mode: database` in headscale's `config.yaml` and restart headscale.
 
-**To update,** run `docker compose pull && docker compose up -d --remove-orphans`. The compose file uses `latest`; to pin a version, set `HEADSCALE_UI_IMAGE=ghcr.io/jkimble/headscale-ui:0.5.0` in `.env`. Edits to `.env` also need `docker compose up -d`; `restart` doesn't pick them up.
+**To update,** run `docker compose pull && docker compose up -d --remove-orphans`. The compose file uses `latest`; to pin a version, set `HEADSCALE_UI_IMAGE=ghcr.io/jkimble/headscale-ui:0.5.1` in `.env`. Edits to `.env` also need `docker compose up -d`; `restart` doesn't pick them up.
 
 **Upgrading from 0.4.0 or earlier:** download the compose file again before you update, then run the update command above:
 
