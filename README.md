@@ -20,7 +20,7 @@ It's built for one admin on a private network. Keep it on your LAN or tailnet, n
 headscale apikeys create --expiration 90d
 ```
 
-2. Download the compose file and write your settings. Put in your host, headscale URL and API key before you run it. The app key is generated for you; never change it afterwards.
+2. Download the compose file and write `.env`. Fill in your host, headscale URL and API key first. The app key is generated here; never change it.
 
 ```bash
 mkdir headscale-ui && cd headscale-ui
@@ -40,21 +40,11 @@ docker compose up -d --wait
 docker compose exec app php artisan headscale:admin you@example.com
 ```
 
-Open `http://<host>:3001`. If anything looks wrong, run `docker compose exec app php artisan headscale:doctor`, which checks the setup and says what to fix.
+Open `http://<host>:3001`. If something's wrong, `docker compose exec app php artisan headscale:doctor` says what to fix.
 
 **To edit your policy in the app,** headscale must keep it in its database. Set `policy.mode: database` in headscale's `config.yaml` and restart headscale.
 
-**To update,** run `docker compose pull && docker compose up -d --remove-orphans`. The compose file uses `latest`; to pin a version, set `HEADSCALE_UI_IMAGE=ghcr.io/jkimble/headscale-ui:0.5.1` in `.env`. Edits to `.env` also need `docker compose up -d`; `restart` doesn't pick them up.
-
-**Upgrading from 0.4.0 or earlier:** download the compose file again before you update, then run the update command above:
-
-```bash
-curl -fsSLo docker-compose.yml https://raw.githubusercontent.com/jkimble/headscale-ui/master/compose.registry.yml
-```
-
-The old file has three services, and with the new image each of them would start its own queue worker and scheduler, so the digest would go out more than once. `--remove-orphans` removes the old `headscale-ui-queue` and `headscale-ui-scheduler` containers. Your `.env` and data volumes carry over. If `.env` pins an older version in `HEADSCALE_UI_IMAGE`, change it or remove the line.
-
-**Running the processes separately:** one container runs the web server, the queue worker and the scheduler. If you'd rather split them, give a container a command and it runs only that: `php artisan octane:start --server=frankenphp --host=0.0.0.0 --port=8000`, `php artisan queue:work` or `php artisan schedule:work`. Run the scheduler only once, or the digest is sent twice.
+**To update,** run `docker compose pull && docker compose up -d`. The compose file uses `latest`; to pin a version, set `HEADSCALE_UI_IMAGE=ghcr.io/jkimble/headscale-ui:0.5.1` in `.env`. Edits to `.env` also need `docker compose up -d`; `restart` doesn't pick them up.
 
 **Backups:** the app keeps its own data, like policy history and the activity log, in the `headscale-ui-db` volume, and copies it to `storage/backups` weekly. Run one now with `docker compose exec app php artisan headscale-ui:backup`. Back up `.env` yourself, because `APP_KEY` isn't in the backups.
 
@@ -87,9 +77,7 @@ composer dev
 
 `composer setup` installs everything, creates `.env` and the SQLite database, and builds the frontend. `composer dev` serves the app at <http://127.0.0.1:8000> with a queue worker. It starts on fake data, so you don't need a headscale server. To use a real one, set the headscale lines in `.env` as above.
 
-Run the linter, type checks and tests with `composer test`. Tests never touch a real server.
-
-**To release,** raise `VERSION` following [semantic versioning](https://semver.org) and commit it. Log in with `docker login ghcr.io` using a GitHub token with `write:packages`, then run `./release.sh`. It builds for x86 and ARM, pushes the version and `latest` to GHCR, and tags the commit. Push the commit and tag afterwards.
+Run the linter, type checks and tests with `composer test`.
 
 **To run your own build on a server,** clone the repo, fill in `.env`, and run `./deploy.sh`, which pulls, builds and restarts the stack.
 
