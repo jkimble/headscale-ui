@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Builds the image for x86 and ARM servers and pushes it to GitHub's registry.
-# Log in first with "docker login ghcr.io". Then run:
-#   GHCR_OWNER=<github-username> ./release.sh
+# Log in first with "docker login ghcr.io", then run ./release.sh. To publish
+# under another account, set GHCR_OWNER to its GitHub username.
 set -euo pipefail
 
-owner="${GHCR_OWNER:?Set GHCR_OWNER to your GitHub username}"
+owner="${GHCR_OWNER:-jkimble}"
 owner="$(printf '%s' "$owner" | tr '[:upper:]' '[:lower:]')"
 version="$(tr -d '[:space:]' < VERSION)"
 image="ghcr.io/${owner}/headscale-ui"
@@ -27,6 +27,8 @@ fi
 docker buildx build \
     --platform linux/amd64,linux/arm64 \
     --build-arg "APP_VERSION=${version}" \
+    --build-arg "APP_REVISION=$(git rev-parse HEAD)" \
+    --build-arg "APP_CREATED=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
     --tag "${image}:${version}" \
     --tag "${image}:latest" \
     --push \

@@ -1,0 +1,13 @@
+#!/bin/sh
+# The web server is the container's main process. When it ends, for any
+# reason, the container ends with its exit code so Docker can restart it.
+# s6 passes the exit code, or 256 and the signal number if a signal killed it.
+if [ "$1" -eq 256 ]; then
+    code=$((128 + $2))
+else
+    code="$1"
+fi
+
+echo "$code" > /run/s6-linux-init-container-results/exitcode
+
+exec /run/s6/basedir/bin/halt

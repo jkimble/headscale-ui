@@ -1,0 +1,19 @@
+#!/bin/sh
+# with-prefix NAME COMMAND...: runs COMMAND with every line it prints prefixed
+# by [NAME], so the three processes can be told apart in "docker logs".
+#
+# The command replaces this shell, so signals reach it directly. The prefixer
+# ignores TERM and INT and ends when the command closes its output, so the
+# last lines written during shutdown aren't lost.
+set -eu
+
+name="$1"
+shift
+
+fifo="/run/log-${name}"
+rm -f "$fifo"
+mkfifo "$fifo"
+
+(trap '' TERM INT; exec awk -v prefix="[${name}] " '{ print prefix $0; fflush() }' < "$fifo") &
+
+exec "$@" > "$fifo" 2>&1
