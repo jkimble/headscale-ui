@@ -12,8 +12,6 @@ It's built for one admin on a private network. Keep it on your LAN or tailnet, n
 | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | ![The devices table, with owner, addresses, status and expiry for each device](.github/screenshots/devices.webp) | ![The policy editor](.github/screenshots/policy.webp) |
 
-The screenshots use the built-in demo data, not a real tailnet.
-
 ## Run it with Docker
 
 1. Create an API key on your headscale server:
