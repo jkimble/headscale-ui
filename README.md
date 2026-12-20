@@ -6,40 +6,29 @@ It's built for one admin on a private network. Keep it on your LAN or tailnet, n
 
 ## Run it with Docker
 
-1. Make a folder and download the compose file and settings template:
-
-```bash
-mkdir headscale-ui && cd headscale-ui
-curl -fsSLo docker-compose.yml https://raw.githubusercontent.com/jkimble/headscale-ui/master/compose.registry.yml
-curl -fsSLo .env https://raw.githubusercontent.com/jkimble/headscale-ui/master/.env.example
-```
-
-2. Generate an app key. Set it once and never change it:
-
-```bash
-docker run --rm php:8.5-cli-alpine php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"
-```
-
-3. Create a headscale API key on your headscale server:
+1. Create an API key on your headscale server:
 
 ```bash
 headscale apikeys create --expiration 90d
 ```
 
-4. Fill in `.env`:
-
-```dotenv
-APP_KEY=base64:...
-APP_URL=http://<host>:3001
-HEADSCALE_DRIVER=http
-HEADSCALE_URL=https://headscale.example.com
-HEADSCALE_API_KEY=<your-api-key>
-```
-
-5. Start it and create your login:
+2. Download the compose file and write your settings. Put in your host, headscale URL and API key before you run it. The app key is generated for you; never change it afterwards.
 
 ```bash
-docker compose up -d
+mkdir headscale-ui && cd headscale-ui
+curl -fsSLo docker-compose.yml https://raw.githubusercontent.com/jkimble/headscale-ui/master/compose.registry.yml
+cat > .env <<EOF
+APP_KEY=base64:$(openssl rand -base64 32)
+APP_URL=http://<host>:3001
+HEADSCALE_URL=https://headscale.example.com
+HEADSCALE_API_KEY=<your-api-key>
+EOF
+```
+
+3. Start it and create your login:
+
+```bash
+docker compose up -d --wait
 docker compose exec app php artisan headscale:admin you@example.com
 ```
 

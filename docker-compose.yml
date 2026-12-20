@@ -14,6 +14,7 @@ services:
         stop_grace_period: 10s
         env_file: .env
         environment:
+            APP_NAME: ${APP_NAME:-Headscale UI}
             APP_ENV: production
             APP_DEBUG: 'false'
             DB_CONNECTION: sqlite
