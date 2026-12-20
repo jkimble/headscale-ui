@@ -92,7 +92,7 @@ composer dev
 
 Run the linter, type checks and tests with `composer test`. Tests never touch a real server.
 
-**To release,** raise `VERSION` following [semantic versioning](https://semver.org) and commit it. Log in with `docker login ghcr.io` using a GitHub token with `write:packages`, then run `./release.sh`. It builds for x86 and ARM, pushes the version and `latest` to GHCR, and tags the commit. Push the commit and tag afterwards. The **release** workflow in GitHub Actions can do the same build, but only when started by hand.
+**To release,** raise `VERSION` following [semantic versioning](https://semver.org) and commit it. Log in with `docker login ghcr.io` using a GitHub token with `write:packages`, then run `./release.sh`. It builds for x86 and ARM, pushes the version and `latest` to GHCR, and tags the commit. Push the commit and tag afterwards.
 
 **To run your own build on a server,** clone the repo, fill in `.env`, and run `./deploy.sh`, which pulls, builds and restarts the stack.
 
