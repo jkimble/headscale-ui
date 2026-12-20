@@ -1,8 +1,18 @@
+<img src="public/favicon.svg" alt="Headscale UI logo" width="64">
+
 # Headscale UI
 
 A web dashboard for [headscale](https://headscale.net), the self-hosted Tailscale control server. Manage devices, users, keys, routes and your policy without the CLI.
 
 It's built for one admin on a private network. Keep it on your LAN or tailnet, never on the public internet. Tested against headscale v0.29.7.
+
+![The dashboard, with device counts, routes waiting for approval and keys about to expire](.github/screenshots/dashboard.webp)
+
+| Devices                                                                                                          | Policy                                                |
+| ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| ![The devices table, with owner, addresses, status and expiry for each device](.github/screenshots/devices.webp) | ![The policy editor](.github/screenshots/policy.webp) |
+
+The screenshots use the built-in demo data, not a real tailnet.
 
 ## Run it with Docker
 
